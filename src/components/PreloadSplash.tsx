@@ -31,6 +31,10 @@ const SPLASH_COPY: Record<
     statusIdle: string;
     statusVerified: string;
     statusBlocked: string;
+    statusSamplesFailed: string;
+    samplesLoaded: string;
+    samplesDecoded: string;
+    samplesFailed: string;
     testBtn: string;
     testingLabel: string;
     tryBracketsHint: string;
@@ -49,6 +53,11 @@ const SPLASH_COPY: Record<
       "Sonido verificado · Web Audio API activo y 21 buffers en RAM",
     statusBlocked:
       "El navegador mantiene el audio suspendido · Revisa el volumen o permisos",
+    statusSamplesFailed:
+      "Algunas muestras no están disponibles · Se usarán tonos sintetizados de respaldo",
+    samplesLoaded: "descargadas",
+    samplesDecoded: "decodificadas",
+    samplesFailed: "fallidas",
     testBtn: "Probar sonido",
     testingLabel: "Sonando...",
     tryBracketsHint: "Prueba rápida de los 7 timbres por edad:",
@@ -65,6 +74,11 @@ const SPLASH_COPY: Record<
     statusVerified:
       "Audio verified · Web Audio API running with 21 buffers in RAM",
     statusBlocked: "Browser kept audio suspended · Check tab mute or volume",
+    statusSamplesFailed:
+      "Some samples are unavailable · Synthesized backup tones will be used",
+    samplesLoaded: "loaded",
+    samplesDecoded: "decoded",
+    samplesFailed: "failed",
     testBtn: "Test sound",
     testingLabel: "Playing...",
     tryBracketsHint: "Quick test for all 7 age timbres:",
@@ -80,6 +94,11 @@ const SPLASH_COPY: Record<
       "Cliquez sur « Tester le son » ou un âge pour vérifier l’audio",
     statusVerified: "Audio vérifié · Web Audio API actif (21 tampons en RAM)",
     statusBlocked: "Audio suspendu par le navigateur · Vérifiez le volume",
+    statusSamplesFailed:
+      "Certains échantillons sont indisponibles · Des sons synthétisés seront utilisés",
+    samplesLoaded: "chargés",
+    samplesDecoded: "décodés",
+    samplesFailed: "échecs",
     testBtn: "Tester le son",
     testingLabel: "Lecture...",
     tryBracketsHint: "Test rapide des 7 timbres d’âge :",
@@ -94,6 +113,11 @@ const SPLASH_COPY: Record<
     statusIdle: "Klicke auf „Ton testen“ oder eine Altersstufe zur Überprüfung",
     statusVerified: "Audio bestätigt · Web Audio API aktiv (21 Puffer im RAM)",
     statusBlocked: "Audio vom Browser blockiert · Lautstärke prüfen",
+    statusSamplesFailed:
+      "Einige Samples sind nicht verfügbar · Synthetische Ersatztöne werden verwendet",
+    samplesLoaded: "geladen",
+    samplesDecoded: "dekodiert",
+    samplesFailed: "fehlgeschlagen",
     testBtn: "Ton testen",
     testingLabel: "Spielt...",
     tryBracketsHint: "Schnelltest der 7 Altersklänge:",
@@ -109,6 +133,11 @@ const SPLASH_COPY: Record<
       "Premi «Prova audio» o una fascia d’età per verificare l’audio",
     statusVerified: "Audio verificato · Web Audio API attivo (21 buffer in RAM)",
     statusBlocked: "Audio sospeso dal browser · Controlla il volume",
+    statusSamplesFailed:
+      "Alcuni campioni non sono disponibili · Verranno usati toni sintetizzati",
+    samplesLoaded: "caricati",
+    samplesDecoded: "decodificati",
+    samplesFailed: "non riusciti",
     testBtn: "Prova audio",
     testingLabel: "In riproduzione...",
     tryBracketsHint: "Prova rapida dei 7 timbri per età:",
@@ -148,11 +177,17 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
   useEffect(() => {
     let mounted = true;
     const timers = timersRef.current;
-    void soundEngine.preloadWithProgress((loaded) => {
-      if (mounted) {
-        setLoadedCount(loaded);
-      }
-    });
+    void soundEngine
+      .preloadWithProgress((loaded) => {
+        if (mounted) {
+          setLoadedCount(loaded);
+        }
+      })
+      .then(() => {
+        if (mounted && soundEngine.getDiagnostics().failedFiles > 0) {
+          setDiag(soundEngine.getDiagnostics());
+        }
+      });
     return () => {
       mounted = false;
       timers.forEach((id) => window.clearTimeout(id));
@@ -306,7 +341,9 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
                 ? copy.statusIdle
                 : diag.ok
                   ? copy.statusVerified
-                  : copy.statusBlocked}
+                  : diag.failedFiles > 0
+                    ? copy.statusSamplesFailed
+                    : copy.statusBlocked}
             </span>
             {isPlayingPreview && (
               <span
@@ -328,6 +365,13 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
               </span>
             )}
           </div>
+          {diag && (
+            <p className="mt-2 text-[10px] leading-relaxed text-zinc-500">
+              {diag.loadedFiles}/{diag.totalFiles} {copy.samplesLoaded} ·{" "}
+              {diag.decodedBuffers}/{diag.totalFiles} {copy.samplesDecoded} ·{" "}
+              {diag.failedFiles} {copy.samplesFailed}
+            </p>
+          )}
         </div>
 
         {/* Probador interactivo de los 7 timbres reales por edad */}

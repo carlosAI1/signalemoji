@@ -40,13 +40,9 @@ interface RatingCircleStyle {
   id: string;
   numberText: string;
   numericValue: AgeBracket;
-  name: string;
   neonBorder: string;
   neonTint: string;
   neonDeep: string;
-  glow: string;
-  orbColor: string;
-  label: string;
 }
 
 const LINKED_RATING_CIRCLES: RatingCircleStyle[] = [
@@ -54,94 +50,59 @@ const LINKED_RATING_CIRCLES: RatingCircleStyle[] = [
     id: "eri",
     numberText: "ERI",
     numericValue: "eri",
-    name: "Rosa (ERI)",
     neonBorder: "rgba(249, 168, 212, 0.98)",
     neonTint: "rgba(236, 72, 153, 0.92)",
     neonDeep: "rgba(157, 23, 77, 0.96)",
-    glow: "rgba(236, 72, 153, 0.7)",
-    orbColor: "rgba(236, 72, 153, 0.28)",
-    label: "Especialmente recomendada para la infancia (ERI)",
   },
   {
     id: "0",
     numberText: "TP",
     numericValue: 0,
-    name: "Verde (TP)",
     neonBorder: "rgba(110, 231, 183, 0.98)",
     neonTint: "rgba(16, 185, 129, 0.92)",
     neonDeep: "rgba(4, 120, 87, 0.95)",
-    glow: "rgba(52, 211, 153, 0.68)",
-    orbColor: "rgba(16, 185, 129, 0.28)",
-    label: "Apto para todos los públicos (TP)",
   },
   {
     id: "7",
     numberText: "7",
     numericValue: 7,
-    name: "Azul (+7)",
     neonBorder: "rgba(125, 211, 252, 0.98)",
     neonTint: "rgba(14, 165, 233, 0.92)",
     neonDeep: "rgba(3, 105, 161, 0.95)",
-    glow: "rgba(56, 189, 248, 0.7)",
-    orbColor: "rgba(56, 189, 248, 0.3)",
-    label: "Mayores de 7 años (+7)",
   },
   {
     id: "12",
     numberText: "12",
     numericValue: 12,
-    name: "Amarillo (+12)",
     neonBorder: "rgba(254, 240, 138, 0.98)",
     neonTint: "rgba(234, 179, 8, 0.94)",
     neonDeep: "rgba(161, 98, 7, 0.96)",
-    glow: "rgba(250, 204, 21, 0.72)",
-    orbColor: "rgba(234, 179, 8, 0.28)",
-    label: "Mayores de 12 años (+12)",
   },
   {
     id: "16",
     numberText: "16",
     numericValue: 16,
-    name: "Naranja (+16)",
     neonBorder: "rgba(253, 186, 116, 0.98)",
     neonTint: "rgba(249, 115, 22, 0.92)",
     neonDeep: "rgba(194, 65, 12, 0.95)",
-    glow: "rgba(249, 115, 22, 0.72)",
-    orbColor: "rgba(249, 115, 22, 0.3)",
-    label: "Mayores de 16 años (+16)",
   },
   {
     id: "18",
     numberText: "18",
     numericValue: 18,
-    name: "Rojo (+18)",
     neonBorder: "rgba(253, 164, 175, 0.98)",
     neonTint: "rgba(239, 68, 68, 0.92)",
     neonDeep: "rgba(153, 27, 27, 0.96)",
-    glow: "rgba(244, 63, 94, 0.75)",
-    orbColor: "rgba(239, 68, 68, 0.32)",
-    label: "Solo adultos (+18)",
   },
   {
     id: "21",
     numberText: "21",
     numericValue: 21,
-    name: "Violeta (+21)",
     neonBorder: "rgba(216, 180, 254, 0.98)",
     neonTint: "rgba(168, 85, 247, 0.92)",
     neonDeep: "rgba(107, 33, 168, 0.96)",
-    glow: "rgba(192, 132, 252, 0.75)",
-    orbColor: "rgba(168, 85, 247, 0.32)",
-    label: "Contenido extremo (+21)",
   },
 ];
-
-const SEVERITY_CHIP_CLASS: Record<Severity, string> = {
-  leve: "liquid-glass-chip-leve",
-  moderado: "liquid-glass-chip-moderado",
-  intenso: "liquid-glass-chip-intenso",
-  extremo: "liquid-glass-chip-extremo",
-};
 
 const SEVERITY_ORDER: Severity[] = ["leve", "moderado", "intenso", "extremo"];
 
@@ -155,165 +116,33 @@ type AtresmediaChannelId =
   | "mega"
   | "atreseries";
 
-const RTVE_SEVERITY_CHIP_CLASS: Record<Severity, string> = {
-  leve: "rtve-chip rtve-chip-leve",
-  moderado: "rtve-chip rtve-chip-moderado",
-  intenso: "rtve-chip rtve-chip-intenso",
-  extremo: "rtve-chip rtve-chip-extremo",
-};
-
-const ATRES_SEVERITY_CHIP_CLASS: Record<Severity, string> = {
-  leve: "atres-chip atres-chip-leve",
-  moderado: "atres-chip atres-chip-moderado",
-  intenso: "atres-chip atres-chip-intenso",
-  extremo: "atres-chip atres-chip-extremo",
-};
-
 interface BroadcastChannelTheme<T extends string = string> {
   id: T;
   name: string;
   logoSrc: string;
   invertForMosca: boolean;
-  /** 4 tonalidades sólidas del mismo color del canal (sin difuminados) */
   shadeDark: string;
   shadeSurface: string;
   primary: string;
   shadeLight: string;
 }
 
-/**
- * Paleta monocromática por tonalidades sólidas de cada canal RTVE (2026):
- * sin difuminados, con bloques limpios de distintas tonalidades del mismo color
- * y chips de intensidad de alto contraste.
- */
 const RTVE_CHANNELS: BroadcastChannelTheme<RtveChannelId>[] = [
-  {
-    id: "la1",
-    name: "La 1",
-    logoSrc: "/la1-rtve-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#062052",
-    shadeSurface: "#0B357E",
-    primary: "#006EFF",
-    shadeLight: "#5AC8FA",
-  },
-  {
-    id: "la2",
-    name: "La 2",
-    logoSrc: "/la2-rtve-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#053336",
-    shadeSurface: "#0A5458",
-    primary: "#00A99D",
-    shadeLight: "#5EEAD4",
-  },
-  {
-    id: "24h",
-    name: "24h",
-    logoSrc: "/24h-rtve-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#4A0510",
-    shadeSurface: "#7A0A1B",
-    primary: "#E10613",
-    shadeLight: "#FF7085",
-  },
-  {
-    id: "tdp",
-    name: "tdp",
-    logoSrc: "/tdp-rtve-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#4F1D00",
-    shadeSurface: "#803200",
-    primary: "#FF6600",
-    shadeLight: "#FFB366",
-  },
-  {
-    id: "clan",
-    name: "Clan",
-    logoSrc: "/clan-rtve-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#4F042C",
-    shadeSurface: "#820849",
-    primary: "#E6007E",
-    shadeLight: "#FF7CC4",
-  },
-  {
-    id: "play",
-    name: "RTVE Play",
-    logoSrc: "/rtve-play-2026.svg",
-    invertForMosca: true,
-    shadeDark: "#241154",
-    shadeSurface: "#3B1D85",
-    primary: "#6D28D9",
-    shadeLight: "#B794F4",
-  },
+  { id: "la1", name: "La 1", logoSrc: "/la1-rtve-2026.svg", invertForMosca: true, shadeDark: "#062052", shadeSurface: "#0B357E", primary: "#006EFF", shadeLight: "#5AC8FA" },
+  { id: "la2", name: "La 2", logoSrc: "/la2-rtve-2026.svg", invertForMosca: true, shadeDark: "#053336", shadeSurface: "#0A5458", primary: "#00A99D", shadeLight: "#5EEAD4" },
+  { id: "24h", name: "24h", logoSrc: "/24h-rtve-2026.svg", invertForMosca: true, shadeDark: "#4A0510", shadeSurface: "#7A0A1B", primary: "#E10613", shadeLight: "#FF7085" },
+  { id: "tdp", name: "tdp", logoSrc: "/tdp-rtve-2026.svg", invertForMosca: true, shadeDark: "#4F1D00", shadeSurface: "#803200", primary: "#FF6600", shadeLight: "#FFB366" },
+  { id: "clan", name: "Clan", logoSrc: "/clan-rtve-2026.svg", invertForMosca: true, shadeDark: "#4F042C", shadeSurface: "#820849", primary: "#E6007E", shadeLight: "#FF7CC4" },
+  { id: "play", name: "RTVE Play", logoSrc: "/rtve-play-2026.svg", invertForMosca: true, shadeDark: "#241154", shadeSurface: "#3B1D85", primary: "#6D28D9", shadeLight: "#B794F4" },
 ];
 
-/**
- * Paleta sólida de canales para la Línea Gráfica Atresmedia:
- * Antena 3, laSexta, Neox, Nova, Mega y Atreseries.
- */
 const ATRESMEDIA_CHANNELS: BroadcastChannelTheme<AtresmediaChannelId>[] = [
-  {
-    id: "antena3",
-    name: "Antena 3",
-    logoSrc: "/a3-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#3D1800",
-    shadeSurface: "#A84400",
-    primary: "#FF6B00",
-    shadeLight: "#FFB26B",
-  },
-  {
-    id: "lasexta",
-    name: "laSexta",
-    logoSrc: "/lasexta-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#032E19",
-    shadeSurface: "#006B38",
-    primary: "#00A859",
-    shadeLight: "#5CE6A0",
-  },
-  {
-    id: "neox",
-    name: "Neox",
-    logoSrc: "/neox-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#3B2D00",
-    shadeSurface: "#8C6B00",
-    primary: "#E5B200",
-    shadeLight: "#FFE066",
-  },
-  {
-    id: "nova",
-    name: "Nova",
-    logoSrc: "/nova-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#45061E",
-    shadeSurface: "#910E40",
-    primary: "#D91B60",
-    shadeLight: "#FF75A8",
-  },
-  {
-    id: "mega",
-    name: "Mega",
-    logoSrc: "/mega-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#420508",
-    shadeSurface: "#8C0B12",
-    primary: "#CC141D",
-    shadeLight: "#FF6E75",
-  },
-  {
-    id: "atreseries",
-    name: "Atreseries",
-    logoSrc: "/atreseries-atresmedia.svg",
-    invertForMosca: true,
-    shadeDark: "#032842",
-    shadeSurface: "#005E94",
-    primary: "#008FD5",
-    shadeLight: "#66CCFF",
-  },
+  { id: "antena3", name: "Antena 3", logoSrc: "/a3-atresmedia.svg", invertForMosca: true, shadeDark: "#3D1800", shadeSurface: "#A84400", primary: "#FF6B00", shadeLight: "#FFB26B" },
+  { id: "lasexta", name: "laSexta", logoSrc: "/lasexta-atresmedia.svg", invertForMosca: true, shadeDark: "#032E19", shadeSurface: "#006B38", primary: "#00A859", shadeLight: "#5CE6A0" },
+  { id: "neox", name: "Neox", logoSrc: "/neox-atresmedia.svg", invertForMosca: true, shadeDark: "#3B2D00", shadeSurface: "#8C6B00", primary: "#E5B200", shadeLight: "#FFE066" },
+  { id: "nova", name: "Nova", logoSrc: "/nova-atresmedia.svg", invertForMosca: true, shadeDark: "#45061E", shadeSurface: "#910E40", primary: "#D91B60", shadeLight: "#FF75A8" },
+  { id: "mega", name: "Mega", logoSrc: "/mega-atresmedia.svg", invertForMosca: true, shadeDark: "#420508", shadeSurface: "#8C0B12", primary: "#CC141D", shadeLight: "#FF6E75" },
+  { id: "atreseries", name: "Atreseries", logoSrc: "/atreseries-atresmedia.svg", invertForMosca: true, shadeDark: "#032842", shadeSurface: "#005E94", primary: "#008FD5", shadeLight: "#66CCFF" },
 ];
 
 interface DisplayWarningChip {
@@ -322,6 +151,46 @@ interface DisplayWarningChip {
   meaning: string;
   severity: Severity;
   tooltip: string;
+}
+
+interface PlaybackState {
+  showCircle: boolean;
+  showCapsule: boolean;
+  visibleChips: number;
+  collapsed: boolean;
+  expandedChipKey: string | null;
+  exiting: boolean;
+  gone: boolean;
+}
+
+const INITIAL_PLAYBACK: PlaybackState = {
+  showCircle: true,
+  showCapsule: true,
+  visibleChips: 0,
+  collapsed: false,
+  expandedChipKey: null,
+  exiting: false,
+  gone: false,
+};
+
+const EMPTY_PLAYBACK: PlaybackState = {
+  showCircle: false,
+  showCapsule: false,
+  visibleChips: 0,
+  collapsed: false,
+  expandedChipKey: null,
+  exiting: false,
+  gone: false,
+};
+
+function getChipClass(look: BarLook, severity: Severity): string {
+  const prefix =
+    look === "rtve"
+      ? "bar-chip-rtve"
+      : look === "atresmedia"
+        ? "bar-chip-atres"
+        : "bar-chip-liquid";
+  return `${prefix}-${severity}`;
 }
 
 function getRatingCircleStyle(ageRating: string): RatingCircleStyle {
@@ -341,12 +210,10 @@ interface LiquidGlassRatingBarProps {
 }
 
 /**
- * Barra animada de clasificación en una sola línea con 3 diseños intercambiables
- * mediante desplegable: Liquid Glass, Línea RTVE (tonalidades sólidas) y Línea Atresmedia.
- * Dispara sonidos sintetizados por edad, contrae etiquetas tras unos segundos y ofrece:
- *  - Modo Catálogo / Modo Personalizado (con límites por edad)
- *  - Evolución en vivo de cambio de tono (p. ej. Young Justice)
- *  - Simulador de pantalla en TV (con logos oficiales RTVE / Atresmedia) y Streaming
+ * Sistema de barras de clasificación reconstruido desde cero.
+ * - Máquina de estados única (sin desmontar el DOM con `key`).
+ * - Animaciones ligeras 100% GPU (sin `backdrop-filter` anidado ni `filter: blur`).
+ * - Desbloqueo inmediato del motor de audio en cualquier interacción.
  */
 export function LiquidGlassRatingBar({
   item,
@@ -364,64 +231,20 @@ export function LiquidGlassRatingBar({
   const [atresChannelId, setAtresChannelId] =
     useState<AtresmediaChannelId>("antena3");
   const [soundEnabled, setSoundEnabled] = useState(defaultSoundEnabled);
-
-  // Cierra el desplegable de diseños al hacer clic fuera o pulsar Escape
-  useEffect(() => {
-    if (!lookMenuOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        lookMenuRef.current &&
-        !lookMenuRef.current.contains(event.target as Node)
-      ) {
-        setLookMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLookMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [lookMenuOpen]);
-  const [playCount, setPlayCount] = useState(0);
-  const [showCircle, setShowCircle] = useState(false);
-  const [showCapsule, setShowCapsule] = useState(false);
-  const [visibleWarningsCount, setVisibleWarningsCount] = useState(0);
-  const [collapseLabels, setCollapseLabels] = useState(false);
-  // Chip desplegado manualmente mediante toque (ideal para tablets y teléfonos)
-  const [expandedChipKey, setExpandedChipKey] = useState<string | null>(null);
-  const [activePhaseIndex, setActivePhaseIndex] = useState(0);
-  const [autoAdvancePhase, setAutoAdvancePhase] = useState(false);
   const [isPlayerMode, setIsPlayerMode] = useState(false);
   const [viewerPreset, setViewerPreset] = useState<"tv" | "streaming">("tv");
-  const [isBarExiting, setIsBarExiting] = useState(false);
-  const [isBarGone, setIsBarGone] = useState(false);
+  const [activePhaseIndex, setActivePhaseIndex] = useState(0);
+  const [autoAdvancePhase, setAutoAdvancePhase] = useState(false);
+  const [playNonce, setPlayNonce] = useState(0);
 
-  // Custom mode state: number, color & signature sound are linked via circle ID
-  const [customRatingId, setCustomRatingId] = useState<string>("18");
+  // Modo personalizado
+  const [customRatingId, setCustomRatingId] = useState("18");
   const [customChips, setCustomChips] = useState<DisplayWarningChip[]>([
-    {
-      key: "spicy",
-      emoji: "🌶️",
-      meaning: "Spicy",
-      severity: "intenso",
-      tooltip: "Spicy y romance intenso",
-    },
-    {
-      key: "terror",
-      emoji: "😱",
-      meaning: "Terror",
-      severity: "intenso",
-      tooltip: "Terror y suspenso",
-    },
     {
       key: "violencia",
       emoji: "🔪",
       meaning: "Violencia",
-      severity: "moderado",
+      severity: "intenso",
       tooltip: "Violencia y gore",
     },
   ]);
@@ -430,26 +253,43 @@ export function LiquidGlassRatingBar({
   const [newCustomSeverity, setNewCustomSeverity] =
     useState<Severity>("intenso");
 
+  // Estado único de la animación
+  const [playback, setPlayback] = useState<PlaybackState>(INITIAL_PLAYBACK);
   const timersRef = useRef<number[]>([]);
-  const chipsScrollRef = useRef<HTMLDivElement | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
+  const userInteractedRef = useRef(false);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
-  // Prepara el desbloqueo automático del audio en el primer gesto del usuario
   useEffect(() => {
     soundEngine.bindGlobalUnlock();
   }, []);
 
-  const activeMode = variant === "compact" ? "catalog" : barMode;
-  const phases =
-    activeMode === "catalog" && item.phases && item.phases.length > 1
-      ? item.phases
-      : null;
+  // Cierra el desplegable de diseños al hacer clic fuera o pulsar Escape
+  useEffect(() => {
+    if (!lookMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (
+        lookMenuRef.current &&
+        !lookMenuRef.current.contains(e.target as Node)
+      ) {
+        setLookMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLookMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [lookMenuOpen]);
 
-  // Reset phase index when switching to a different work
+  // Reinicio de fase al cambiar de obra
   const [prevItemId, setPrevItemId] = useState(item.id);
   if (prevItemId !== item.id) {
     setPrevItemId(item.id);
@@ -457,19 +297,20 @@ export function LiquidGlassRatingBar({
     setAutoAdvancePhase(false);
   }
 
+  const activeMode = variant === "compact" ? "catalog" : barMode;
+  const phases =
+    activeMode === "catalog" && item.phases && item.phases.length > 1
+      ? item.phases
+      : null;
   const currentPhase = phases ? phases[activePhaseIndex] ?? phases[0] : null;
 
   const displayChips: DisplayWarningChip[] = useMemo(() => {
     if (activeMode === "custom") {
-      return customChips.map((chip) => {
-        if (chip.key in t.emojiShortLabels) {
-          return {
-            ...chip,
-            meaning: t.emojiShortLabels[chip.key as EmojiGroupId],
-          };
-        }
-        return chip;
-      });
+      return customChips.map((chip) =>
+        chip.key in t.emojiShortLabels
+          ? { ...chip, meaning: t.emojiShortLabels[chip.key as EmojiGroupId] }
+          : chip
+      );
     }
     const sourceWarnings = currentPhase ? currentPhase.warnings : item.warnings;
     return [...sourceWarnings]
@@ -511,6 +352,7 @@ export function LiquidGlassRatingBar({
       ATRESMEDIA_CHANNELS[0],
     [atresChannelId]
   );
+
   const isRtveLook = barLook === "rtve";
   const isAtresLook = barLook === "atresmedia";
   const activeBroadcastChannel = isAtresLook
@@ -538,15 +380,141 @@ export function LiquidGlassRatingBar({
     []
   );
 
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  // Dispara una nueva reproducción tras un gesto del usuario (garantizando audio a la primera)
+  const triggerPlay = useCallback(() => {
+    userInteractedRef.current = true;
+    void soundEngine.unlock();
+    setPlayNonce((n) => n + 1);
+  }, []);
+
+  // Firma estable de la secuencia actual
+  const sequenceKey =
+    activeMode === "custom"
+      ? `custom-${customRatingId}-${customChips.map((c) => `${c.key}:${c.severity}`).join(",")}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`
+      : `${item.id}-${currentPhase?.id ?? "all"}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`;
+
+  // Reinicio limpio al cambiar de secuencia sin desmontar el DOM
+  const [prevSeqKey, setPrevSeqKey] = useState(sequenceKey);
+  if (prevSeqKey !== sequenceKey) {
+    setPrevSeqKey(sequenceKey);
+    setPlayback(EMPTY_PLAYBACK);
+  }
+
+  // Orquestador temporal único de la secuencia
+  useEffect(() => {
+    clearTimers();
+    const shouldPlaySound = userInteractedRef.current || variant === "compact";
+    const ageNum = ratingStyle.numericValue;
+
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setPlayback((prev) => ({ ...prev, showCircle: true }));
+        if (shouldPlaySound && soundEnabledRef.current) {
+          soundEngine.playCirclePop(ageNum);
+        }
+      }, 30)
+    );
+
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setPlayback((prev) => ({ ...prev, showCapsule: true }));
+        if (shouldPlaySound && soundEnabledRef.current) {
+          soundEngine.playGlassExpand(ageNum);
+        }
+      }, 200)
+    );
+
+    displayChips.forEach((chip, index) => {
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setPlayback((prev) => ({ ...prev, visibleChips: index + 1 }));
+          if (shouldPlaySound && soundEnabledRef.current) {
+            soundEngine.playWarningChime(index, chip.severity, ageNum);
+          }
+        }, 380 + index * 210)
+      );
+    });
+
+    const finishDelay = 380 + displayChips.length * 210 + 220;
+
+    timersRef.current.push(
+      window.setTimeout(() => {
+        if (shouldPlaySound && soundEnabledRef.current) {
+          soundEngine.playCompleteChord(ageNum);
+        }
+      }, finishDelay)
+    );
+
+    if (autoAdvancePhase && phases && activePhaseIndex < phases.length - 1) {
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setActivePhaseIndex((idx) => idx + 1);
+          setPlayNonce((n) => n + 1);
+        }, finishDelay + 1400)
+      );
+    } else {
+      if (autoAdvancePhase) {
+        timersRef.current.push(
+          window.setTimeout(() => setAutoAdvancePhase(false), finishDelay + 250)
+        );
+      }
+
+      if (displayChips.length > 0) {
+        timersRef.current.push(
+          window.setTimeout(() => {
+            setPlayback((prev) => ({ ...prev, collapsed: true }));
+          }, finishDelay + 1800)
+        );
+      }
+
+      if (isPlayerMode) {
+        const exitStart = finishDelay + (displayChips.length > 0 ? 3600 : 2200);
+        timersRef.current.push(
+          window.setTimeout(() => {
+            setPlayback((prev) => ({ ...prev, exiting: true }));
+            if (shouldPlaySound && soundEnabledRef.current) {
+              soundEngine.playGlassExit();
+            }
+          }, exitStart)
+        );
+        timersRef.current.push(
+          window.setTimeout(() => {
+            setPlayback((prev) => ({ ...prev, gone: true }));
+          }, exitStart + 580)
+        );
+      }
+    }
+
+    return clearTimers;
+  }, [
+    sequenceKey,
+    clearTimers,
+    displayChips,
+    ratingStyle.numericValue,
+    autoAdvancePhase,
+    phases,
+    activePhaseIndex,
+    isPlayerMode,
+    variant,
+  ]);
+
+  const ageSoundMeta = AGE_SOUND_META[ratingStyle.numericValue];
+  const localizedSound = t.ageSounds[ratingStyle.numericValue];
+
   const handleSelectCustomAge = (circle: RatingCircleStyle) => {
-    soundEngine.unlock();
     const nextBracket = circle.numericValue;
     const nextRule = AGE_RATING_RULES[nextBracket];
     setCustomRatingId(circle.id);
     setCustomChips((prev) =>
       prev
         .filter((chip) => {
-          // Keep user-typed custom chips, filter preset categories by age rule
           if (chip.key.startsWith("custom-")) return true;
           return nextRule.allowedCategories.includes(chip.key as EmojiGroupId);
         })
@@ -559,180 +527,34 @@ export function LiquidGlassRatingBar({
     );
     setNewCustomSeverity((prev) => clampSeverityToAge(prev, nextBracket));
     if (!soundEnabled) setSoundEnabled(true);
-    setPlayCount((c) => c + 1);
+    triggerPlay();
   };
 
-  const ageSoundMeta = AGE_SOUND_META[ratingStyle.numericValue];
-  const localizedSound = t.ageSounds[ratingStyle.numericValue];
-
-  const clearTimers = useCallback(() => {
-    timersRef.current.forEach((id) => window.clearTimeout(id));
-    timersRef.current = [];
-  }, []);
-
-  const runSequence = useCallback(
-    (withSound: boolean) => {
-      clearTimers();
-
-      const ageNum = ratingStyle.numericValue;
-
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setShowCircle(false);
-          setShowCapsule(false);
-          setVisibleWarningsCount(0);
-          setCollapseLabels(false);
-          setExpandedChipKey(null);
-          setIsBarExiting(false);
-          setIsBarGone(false);
-        }, 0)
-      );
-
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setShowCircle(true);
-          if (withSound && soundEnabledRef.current) {
-            soundEngine.playCirclePop(ageNum);
-          }
-        }, 60)
-      );
-
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setShowCapsule(true);
-          if (withSound && soundEnabledRef.current) {
-            soundEngine.playGlassExpand(ageNum);
-          }
-        }, 320)
-      );
-
-      displayChips.forEach((chip, index) => {
-        timersRef.current.push(
-          window.setTimeout(() => {
-            setVisibleWarningsCount(index + 1);
-            if (withSound && soundEnabledRef.current) {
-              soundEngine.playWarningChime(index, chip.severity, ageNum);
-            }
-          }, 600 + index * 310)
-        );
-      });
-
-      const finishDelay = 600 + displayChips.length * 310 + 300;
-      timersRef.current.push(
-        window.setTimeout(() => {
-          if (withSound && soundEnabledRef.current) {
-            soundEngine.playCompleteChord(ageNum);
-          }
-        }, finishDelay)
-      );
-
-      // If playing a live tonal-shift sequence and there is a next phase, transition smoothly!
-      if (autoAdvancePhase && phases && activePhaseIndex < phases.length - 1) {
-        timersRef.current.push(
-          window.setTimeout(() => {
-            setActivePhaseIndex((idx) => idx + 1);
-            setPlayCount((c) => c + 1);
-          }, finishDelay + 1500)
-        );
-      } else {
-        if (autoAdvancePhase) {
-          timersRef.current.push(
-            window.setTimeout(() => {
-              setAutoAdvancePhase(false);
-            }, finishDelay + 300)
-          );
-        }
-        // Smoothly hide text labels after a brief reading pause, leaving intensity-colored emojis
-        if (displayChips.length > 0) {
-          timersRef.current.push(
-            window.setTimeout(() => {
-              setCollapseLabels(true);
-            }, finishDelay + 2000)
-          );
-        }
-
-        // In "Ver contenido" player mode, smoothly dissolve the entire bar away
-        if (isPlayerMode) {
-          const exitStart = finishDelay + (displayChips.length > 0 ? 4100 : 2400);
-          timersRef.current.push(
-            window.setTimeout(() => {
-              setIsBarExiting(true);
-              if (withSound && soundEnabledRef.current) {
-                soundEngine.playGlassExit();
-              }
-            }, exitStart)
-          );
-          timersRef.current.push(
-            window.setTimeout(() => {
-              setIsBarGone(true);
-            }, exitStart + 980)
-          );
-        }
-      }
-    },
-    [
-      clearTimers,
-      displayChips,
-      ratingStyle.numericValue,
-      autoAdvancePhase,
-      phases,
-      activePhaseIndex,
-      isPlayerMode,
-    ]
-  );
-
-  const animationSignature =
-    activeMode === "custom"
-      ? `custom-${customRatingId}-${customChips.map((c) => c.key).join(",")}-${isPlayerMode ? viewerPreset : "n"}-${playCount}`
-      : `${item.id}-${currentPhase?.id ?? "all"}-${isPlayerMode ? viewerPreset : "n"}-${playCount}`;
-
-  useEffect(() => {
-    runSequence(playCount > 0 || variant === "compact");
-    return clearTimers;
-  }, [animationSignature, runSequence, clearTimers, playCount, variant]);
-
-  // Smoothly auto-scroll the internal warnings strip on tablets/phones when many chips enter
-  useEffect(() => {
-    const el = chipsScrollRef.current;
-    if (!el) return;
-    if (collapseLabels) {
-      el.scrollTo({ left: 0, behavior: "smooth" });
-    } else if (visibleWarningsCount > 0 && el.scrollWidth > el.clientWidth) {
-      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
-    }
-  }, [visibleWarningsCount, collapseLabels]);
-
   const handleReplay = () => {
-    soundEngine.unlock();
     setAutoAdvancePhase(false);
-    setPlayCount((c) => c + 1);
+    triggerPlay();
   };
 
   const handlePlayToneShift = () => {
     if (!phases) return;
-    soundEngine.unlock();
     setActivePhaseIndex(0);
     setAutoAdvancePhase(true);
-    setPlayCount((c) => c + 1);
+    triggerPlay();
   };
 
   const handleStepItem = (direction: -1 | 1) => {
     if (!catalog || catalog.length === 0 || !onSelectItem) return;
-    soundEngine.unlock();
     const currentIndex = catalog.findIndex((c) => c.id === item.id);
     const nextIndex =
       (currentIndex + direction + catalog.length) % catalog.length;
-    setPlayCount((c) => c + 1);
+    triggerPlay();
     onSelectItem(catalog[nextIndex]);
   };
 
   const togglePresetCategory = (categoryId: EmojiGroupId) => {
     if (!customAgeRule.allowedCategories.includes(categoryId)) return;
-    soundEngine.unlock();
-    setPlayCount((c) => c + 1);
     setCustomChips((prev) => {
-      const exists = prev.some((c) => c.key === categoryId);
-      if (exists) {
+      if (prev.some((c) => c.key === categoryId)) {
         return prev.filter((c) => c.key !== categoryId);
       }
       const cat = EMOJI_CATEGORY_MAP[categoryId];
@@ -748,6 +570,7 @@ export function LiquidGlassRatingBar({
         },
       ];
     });
+    triggerPlay();
   };
 
   const handleAddCustomChip = (e: React.FormEvent) => {
@@ -759,7 +582,6 @@ export function LiquidGlassRatingBar({
       newCustomSeverity,
       customAgeBracket
     );
-    setPlayCount((c) => c + 1);
     setCustomChips((prev) => [
       ...prev,
       {
@@ -771,11 +593,11 @@ export function LiquidGlassRatingBar({
       },
     ]);
     setNewCustomMeaning("");
+    triggerPlay();
   };
 
   const cycleChipSeverity = (key: string) => {
     if (allowedSeverities.length <= 1) return;
-    setPlayCount((c) => c + 1);
     setCustomChips((prev) =>
       prev.map((chip) => {
         if (chip.key !== key) return chip;
@@ -790,35 +612,41 @@ export function LiquidGlassRatingBar({
         };
       })
     );
+    triggerPlay();
   };
 
   const removeCustomChip = (key: string) => {
-    setPlayCount((c) => c + 1);
     setCustomChips((prev) => prev.filter((c) => c.key !== key));
+    triggerPlay();
   };
+
+  const capsuleStyleVars: React.CSSProperties | undefined = isRtveLook
+    ? ({
+        "--rtve-dark": activeRtveChannel.shadeDark,
+        "--rtve-surface": activeRtveChannel.shadeSurface,
+        "--rtve-primary": activeRtveChannel.primary,
+        "--rtve-light": activeRtveChannel.shadeLight,
+      } as React.CSSProperties)
+    : isAtresLook
+      ? ({
+          "--atres-dark": activeAtresChannel.shadeDark,
+          "--atres-mid": activeAtresChannel.shadeSurface,
+          "--atres-primary": activeAtresChannel.primary,
+          "--atres-light": activeAtresChannel.shadeLight,
+        } as React.CSSProperties)
+      : undefined;
+
+  const badgeStyleVars = {
+    "--circle-neon": ratingStyle.neonBorder,
+    "--circle-tint": ratingStyle.neonTint,
+    "--circle-deep": ratingStyle.neonDeep,
+  } as React.CSSProperties;
 
   const singleLineCapsule = (
     <div className="relative w-full max-w-full py-2">
       <div
-        key={animationSignature}
-        style={
-          isRtveLook
-            ? ({
-                "--rtve-dark": activeRtveChannel.shadeDark,
-                "--rtve-surface": activeRtveChannel.shadeSurface,
-                "--rtve-primary": activeRtveChannel.primary,
-                "--rtve-light": activeRtveChannel.shadeLight,
-              } as React.CSSProperties)
-            : isAtresLook
-              ? ({
-                  "--atres-dark": activeAtresChannel.shadeDark,
-                  "--atres-mid": activeAtresChannel.shadeSurface,
-                  "--atres-primary": activeAtresChannel.primary,
-                  "--atres-light": activeAtresChannel.shadeLight,
-                } as React.CSSProperties)
-              : undefined
-        }
-        className={`relative inline-flex max-w-full items-center flex-nowrap transition-all duration-700 ${
+        style={capsuleStyleVars}
+        className={`relative inline-flex max-w-full items-center flex-nowrap ${
           isRtveLook
             ? "rounded-2xl"
             : isAtresLook
@@ -829,66 +657,45 @@ export function LiquidGlassRatingBar({
             ? "gap-0 p-1.5"
             : "gap-2 sm:gap-2.5 px-2.5 py-2"
         } ${
-          showCapsule
+          playback.showCapsule
             ? isRtveLook
-              ? "rtve-bar-capsule animate-lg-capsule"
+              ? "bar-look-rtve"
               : isAtresLook
-                ? "atres-bar-capsule animate-lg-capsule"
-                : "liquid-glass-capsule animate-lg-capsule"
+                ? "bar-look-atres"
+                : "bar-look-liquid"
             : "border border-transparent bg-transparent"
         }`}
       >
-        {showCapsule && barLook === "liquid" && (
-          <div className="liquid-glass-sheen" aria-hidden="true" />
-        )}
-
-        {/* Bloques tonales limpios en la barra RTVE (sin difuminados) */}
-        {showCapsule && isRtveLook && (
-          <div className="rtve-tonal-bands" aria-hidden="true" />
-        )}
-
-        {/* Corte geométrico diagonal Atresmedia (sin difuminados) */}
-        {showCapsule && isAtresLook && (
-          <div className="atres-geo-bands" aria-hidden="true" />
-        )}
-
-        {showCircle ? (
+        {playback.showCircle ? (
           <div
             title={`${ratingStyle.numberText} · ${localizedSound.name}`}
             aria-label={ratingStyle.numberText}
-            style={
-              {
-                "--circle-neon": ratingStyle.neonBorder,
-                "--circle-tint": ratingStyle.neonTint,
-                "--circle-deep": ratingStyle.neonDeep,
-                "--circle-glow": ratingStyle.glow,
-              } as React.CSSProperties
-            }
+            style={badgeStyleVars}
             className={`${
               isRtveLook
-                ? "rtve-age-badge rounded-full"
+                ? "bar-badge-rtve rounded-full"
                 : isAtresLook
-                  ? "atres-age-badge rounded-lg"
-                  : "liquid-glass-circle rounded-full"
-            } animate-lg-circle relative z-10 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center font-quicksand font-bold tracking-tight select-none ${
+                  ? "bar-badge-atres rounded-lg"
+                  : "bar-badge-liquid rounded-full"
+            } bar-anim-pop relative z-10 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center font-quicksand font-bold tracking-tight select-none ${
               ratingStyle.numberText.length >= 3
                 ? "text-xs sm:text-sm"
                 : "text-base sm:text-lg"
             }`}
           >
-            <span className="lg-neon-number">{ratingStyle.numberText}</span>
+            <span className="bar-badge-text">{ratingStyle.numberText}</span>
           </div>
         ) : (
           <div className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full opacity-0" />
         )}
 
-        {showCapsule && displayChips.length > 0 && (
+        {playback.showCapsule && displayChips.length > 0 && (
           <div
             aria-hidden="true"
             className={`h-6 w-0.5 shrink-0 ${
               isRtveLook || isAtresLook
                 ? "rounded-full opacity-85"
-                : "bg-linear-to-b from-transparent via-white/30 to-transparent"
+                : "bg-white/25"
             }`}
             style={
               isRtveLook || isAtresLook
@@ -899,13 +706,10 @@ export function LiquidGlassRatingBar({
         )}
 
         {displayChips.length > 0 && (
-          <div
-            ref={chipsScrollRef}
-            className="relative z-10 flex min-w-0 flex-1 items-center flex-nowrap whitespace-nowrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pr-2"
-          >
-            {displayChips.slice(0, visibleWarningsCount).map((chip) => {
-              const chipTintClass = SEVERITY_CHIP_CLASS[chip.severity];
-              const isExpanded = !collapseLabels || expandedChipKey === chip.key;
+          <div className="relative z-10 flex min-w-0 flex-1 items-center flex-nowrap whitespace-nowrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pr-1">
+            {displayChips.slice(0, playback.visibleChips).map((chip) => {
+              const isExpanded =
+                !playback.collapsed || playback.expandedChipKey === chip.key;
               return (
                 <button
                   key={chip.key}
@@ -913,39 +717,43 @@ export function LiquidGlassRatingBar({
                   title={chip.tooltip}
                   aria-expanded={isExpanded}
                   onClick={() => {
-                    // En táctil (tablet/móvil): primer toque despliega el significado si estaba contraído
-                    if (collapseLabels && expandedChipKey !== chip.key) {
-                      setExpandedChipKey(chip.key);
+                    if (
+                      playback.collapsed &&
+                      playback.expandedChipKey !== chip.key
+                    ) {
+                      setPlayback((prev) => ({
+                        ...prev,
+                        expandedChipKey: chip.key,
+                      }));
                       return;
                     }
                     if (activeMode === "custom") {
                       cycleChipSeverity(chip.key);
-                    } else if (collapseLabels) {
-                      setExpandedChipKey(null);
+                    } else if (playback.collapsed) {
+                      setPlayback((prev) => ({
+                        ...prev,
+                        expandedChipKey: null,
+                      }));
                     }
                   }}
-                  className={`${
-                    isRtveLook
-                      ? RTVE_SEVERITY_CHIP_CLASS[chip.severity]
-                      : isAtresLook
-                        ? ATRES_SEVERITY_CHIP_CLASS[chip.severity]
-                        : chipTintClass
-                  } animate-lg-warning inline-flex shrink-0 items-center ${
+                  className={`${getChipClass(barLook, chip.severity)} bar-anim-chip inline-flex shrink-0 items-center ${
                     isRtveLook
                       ? "rounded-xl"
                       : isAtresLook
                         ? "rounded-lg"
                         : "rounded-full"
-                  } py-1.5 text-xs font-semibold transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
-                    isExpanded ? "lg-chip-expanded" : "lg-chip-collapsed"
+                  } py-1.5 text-xs font-semibold cursor-pointer ${
+                    isExpanded ? "gap-1.5 px-3" : "gap-0 px-2.5"
                   }`}
                 >
                   <span className="text-base leading-none" aria-hidden="true">
                     {chip.emoji}
                   </span>
-                  <span className="lg-chip-label overflow-hidden whitespace-nowrap tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                    {chip.meaning}
-                  </span>
+                  {isExpanded && (
+                    <span className="whitespace-nowrap tracking-tight">
+                      {chip.meaning}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -971,9 +779,9 @@ export function LiquidGlassRatingBar({
               onClick={() => {
                 setAutoAdvancePhase(false);
                 setActivePhaseIndex(idx);
-                setPlayCount((c) => c + 1);
+                triggerPlay();
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                 active
                   ? "border-white/30 bg-white/15 text-white shadow-sm"
                   : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200"
@@ -991,9 +799,9 @@ export function LiquidGlassRatingBar({
       <button
         type="button"
         onClick={handlePlayToneShift}
-        className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 sm:py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+        className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 sm:py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
           autoAdvancePhase
-            ? "border-amber-400/60 bg-amber-500/25 text-amber-100 animate-pulse"
+            ? "border-amber-400/60 bg-amber-500/25 text-amber-100"
             : "border-amber-500/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
         }`}
       >
@@ -1031,7 +839,10 @@ export function LiquidGlassRatingBar({
             </button>
             <button
               type="button"
-              onClick={() => setSoundEnabled((s) => !s)}
+              onClick={() => {
+                void soundEngine.unlock();
+                setSoundEnabled((s) => !s);
+              }}
               aria-label={soundEnabled ? "Silenciar sonido" : "Activar sonido"}
               className={`rounded-lg border p-1 transition-colors cursor-pointer ${
                 soundEnabled
@@ -1057,7 +868,7 @@ export function LiquidGlassRatingBar({
 
   return (
     <section
-      aria-label="Animación Liquid Glass de advertencias de contenido"
+      aria-label="Animación de advertencias de contenido"
       className="relative z-20 mb-5 sm:mb-6 overflow-visible rounded-2xl sm:rounded-3xl border border-white/10 bg-linear-to-br from-zinc-900/80 via-[#0f131d]/90 to-zinc-950/90 p-3.5 sm:p-5 shadow-2xl shadow-black/50"
     >
       <div className="relative z-30 mb-3 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
@@ -1067,7 +878,7 @@ export function LiquidGlassRatingBar({
               type="button"
               onClick={() => {
                 setBarMode("catalog");
-                setPlayCount((c) => c + 1);
+                triggerPlay();
               }}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors cursor-pointer ${
                 barMode === "catalog"
@@ -1082,7 +893,7 @@ export function LiquidGlassRatingBar({
               type="button"
               onClick={() => {
                 setBarMode("custom");
-                setPlayCount((c) => c + 1);
+                triggerPlay();
               }}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors cursor-pointer ${
                 barMode === "custom"
@@ -1095,7 +906,7 @@ export function LiquidGlassRatingBar({
             </button>
           </div>
 
-          {/* Desplegable accesible de diseños de barra (Liquid Glass / Línea RTVE / Línea Atresmedia) */}
+          {/* Desplegable de diseños de barra */}
           <div ref={lookMenuRef} className="relative">
             <button
               type="button"
@@ -1103,7 +914,7 @@ export function LiquidGlassRatingBar({
               aria-haspopup="listbox"
               aria-expanded={lookMenuOpen}
               aria-label="Elegir diseño de barra"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-950/90 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-white/25 hover:bg-zinc-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-950/90 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-white/25 hover:bg-zinc-900 transition-colors cursor-pointer"
             >
               {barLook === "liquid" ? (
                 <Sparkles className="h-3.5 w-3.5 text-amber-300" />
@@ -1141,21 +952,9 @@ export function LiquidGlassRatingBar({
               >
                 {(
                   [
-                    {
-                      id: "liquid" as const,
-                      label: t.lgLookLiquid,
-                      dotColor: null,
-                    },
-                    {
-                      id: "rtve" as const,
-                      label: t.lgLookRtve,
-                      dotColor: activeRtveChannel.primary,
-                    },
-                    {
-                      id: "atresmedia" as const,
-                      label: t.lgLookAtresmedia,
-                      dotColor: activeAtresChannel.primary,
-                    },
+                    { id: "liquid" as const, label: t.lgLookLiquid, dotColor: null },
+                    { id: "rtve" as const, label: t.lgLookRtve, dotColor: activeRtveChannel.primary },
+                    { id: "atresmedia" as const, label: t.lgLookAtresmedia, dotColor: activeAtresChannel.primary },
                   ] as const
                 ).map((option) => {
                   const selected = barLook === option.id;
@@ -1168,7 +967,7 @@ export function LiquidGlassRatingBar({
                       onClick={() => {
                         setBarLook(option.id);
                         setLookMenuOpen(false);
-                        setPlayCount((c) => c + 1);
+                        triggerPlay();
                       }}
                       className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                         selected
@@ -1232,7 +1031,7 @@ export function LiquidGlassRatingBar({
                   onChange={(e) => {
                     const found = catalog.find((c) => c.id === e.target.value);
                     if (found) {
-                      setPlayCount((c) => c + 1);
+                      triggerPlay();
                       onSelectItem(found);
                     }
                   }}
@@ -1263,9 +1062,8 @@ export function LiquidGlassRatingBar({
             <button
               type="button"
               onClick={() => {
-                soundEngine.unlock();
                 setIsPlayerMode((prev) => !prev);
-                setPlayCount((c) => c + 1);
+                triggerPlay();
               }}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 isPlayerMode
@@ -1282,7 +1080,7 @@ export function LiquidGlassRatingBar({
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
               <span className="truncate">{t.lgPlay}</span>
@@ -1290,7 +1088,10 @@ export function LiquidGlassRatingBar({
 
             <button
               type="button"
-              onClick={() => setSoundEnabled((s) => !s)}
+              onClick={() => {
+                void soundEngine.unlock();
+                setSoundEnabled((s) => !s);
+              }}
               aria-label={soundEnabled ? t.lgMute : t.lgSound}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 soundEnabled
@@ -1314,7 +1115,7 @@ export function LiquidGlassRatingBar({
         </div>
       </div>
 
-      {/* Selector de canales (RTVE o Atresmedia) cuando uno de esos looks está activo */}
+      {/* Selector de canales RTVE / Atresmedia */}
       {(isRtveLook || isAtresLook) && (
         <div className="relative z-10 mb-2.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/70 px-3 py-2">
           <span className="mr-1 text-[11px] font-semibold text-zinc-400">
@@ -1334,7 +1135,7 @@ export function LiquidGlassRatingBar({
                   } else {
                     setRtveChannelId(ch.id as RtveChannelId);
                   }
-                  setPlayCount((c) => c + 1);
+                  triggerPlay();
                 }}
                 style={
                   selected
@@ -1344,7 +1145,7 @@ export function LiquidGlassRatingBar({
                       }
                     : undefined
                 }
-                className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                   selected
                     ? "text-white shadow-sm"
                     : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"
@@ -1370,13 +1171,11 @@ export function LiquidGlassRatingBar({
         </div>
       )}
 
-      {/* Phase / Tone-Shift selector when the work has multiple tonal eras */}
       {phaseSwitcherBar}
 
-      {/* Standard bar OR Simulated TV / Streaming Viewport */}
+      {/* Barra estándar o Vista simulada TV / Streaming */}
       {isPlayerMode ? (
         <div className="mt-2 space-y-2.5">
-          {/* Viewer mode selector: TV (La 1) | Streaming */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex rounded-xl border border-white/10 bg-zinc-950/85 p-0.5 text-[11px]">
               {(
@@ -1390,7 +1189,7 @@ export function LiquidGlassRatingBar({
                   type="button"
                   onClick={() => {
                     setViewerPreset(preset.id);
-                    setPlayCount((c) => c + 1);
+                    triggerPlay();
                   }}
                   className={`rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                     viewerPreset === preset.id
@@ -1408,35 +1207,22 @@ export function LiquidGlassRatingBar({
           </div>
 
           <div
-            key={`player-${animationSignature}`}
-            className={`keep-dark relative aspect-video max-h-105 w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl ${
+            className={`relative aspect-video max-h-105 w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl ${
               viewerPreset === "streaming"
                 ? "bg-linear-to-br from-[#10131e] via-[#0a0d15] to-[#06070c]"
                 : "bg-linear-to-br from-[#0e1522] via-[#090d16] to-[#06080e]"
             }`}
           >
-            {/* Subtle realistic scene lighting */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(148,163,184,0.08),transparent_65%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-black/20"
-            />
-
-            {/* Top-left ultra-compact legible Liquid Glass rating bar */}
-            {!isBarGone && (
+            {!playback.gone && (
               <div
-                className={`tv-broadcast-bar absolute left-2 right-2 top-1 z-20 origin-top-left scale-[0.58] sm:left-3.5 sm:top-2 sm:scale-[0.62] md:scale-[0.66] ${
-                  isBarExiting ? "animate-lg-dissolve pointer-events-none" : ""
+                className={`absolute left-2 right-2 top-1 z-20 origin-top-left scale-[0.58] sm:left-3.5 sm:top-2 sm:scale-[0.62] md:scale-[0.66] ${
+                  playback.exiting ? "bar-anim-exit pointer-events-none" : ""
                 }`}
               >
                 {singleLineCapsule}
               </div>
             )}
 
-            {/* TV Mode ONLY: Logo oficial del canal activo (RTVE o Atresmedia) + distintivo de edad acoplado a su derecha */}
             {viewerPreset === "tv" && (
               <div
                 aria-label={
@@ -1444,7 +1230,7 @@ export function LiquidGlassRatingBar({
                     ? activeBroadcastChannel.name
                     : "La 1 RTVE"
                 }
-                className="tv-broadcast-bar pointer-events-none absolute bottom-11 right-4 z-20 flex items-end gap-1.5 select-none opacity-90 sm:bottom-13 sm:right-5"
+                className="pointer-events-none absolute bottom-11 right-4 z-20 flex items-end gap-1.5 select-none opacity-90 sm:bottom-13 sm:right-5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1460,30 +1246,23 @@ export function LiquidGlassRatingBar({
                   }
                   className="rtve-mosca-svg h-6 w-auto max-w-20 object-contain opacity-95 sm:h-7"
                 />
-                {(isBarExiting || isBarGone) && (
+                {(playback.exiting || playback.gone) && (
                   <div
                     title={ratingStyle.numberText}
-                    style={
-                      {
-                        "--circle-neon": ratingStyle.neonBorder,
-                        "--circle-tint": ratingStyle.neonTint,
-                        "--circle-deep": ratingStyle.neonDeep,
-                        "--circle-glow": ratingStyle.glow,
-                      } as React.CSSProperties
-                    }
+                    style={badgeStyleVars}
                     className={`${
                       isRtveLook
-                        ? "rtve-age-badge rounded-full"
+                        ? "bar-badge-rtve rounded-full"
                         : isAtresLook
-                          ? "atres-age-badge rounded-sm"
-                          : "liquid-glass-circle rounded-full"
-                    } animate-lg-dock-in mb-0.5 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center font-quicksand font-bold leading-none ${
+                          ? "bar-badge-atres rounded-sm"
+                          : "bar-badge-liquid rounded-full"
+                    } bar-anim-pop mb-0.5 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center font-quicksand font-bold leading-none ${
                       ratingStyle.numberText.length >= 3
                         ? "text-[6px] sm:text-[7px]"
                         : "text-[8px] sm:text-[9px]"
                     }`}
                   >
-                    <span className="lg-neon-number">
+                    <span className="bar-badge-text">
                       {ratingStyle.numberText}
                     </span>
                   </div>
@@ -1491,7 +1270,6 @@ export function LiquidGlassRatingBar({
               </div>
             )}
 
-            {/* Center scene title & subtle status */}
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center select-none">
               <span className="text-[10px] font-medium uppercase tracking-[0.26em] text-zinc-500">
                 {viewerPreset === "tv"
@@ -1502,21 +1280,20 @@ export function LiquidGlassRatingBar({
                 {activeMode === "custom" ? t.lgCustom : item.title}
               </h3>
               <p className="mt-1.5 text-[11px] text-zinc-400/85">
-                {isBarGone
+                {playback.gone
                   ? viewerPreset === "tv"
                     ? t.lgStatusDocked
                     : t.lgStatusClean
-                  : isBarExiting
+                  : playback.exiting
                     ? viewerPreset === "tv"
                       ? t.lgStatusDocking
                       : t.lgStatusFading
-                    : collapseLabels
+                    : playback.collapsed
                       ? t.lgStatusIconsOnly
                       : t.lgStatusShowing}
               </p>
             </div>
 
-            {/* Bottom control strip */}
             <div className="absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/80 via-black/35 to-transparent px-4 pb-2.5 pt-6">
               <div className="mb-2 flex items-center gap-2.5">
                 {viewerPreset === "streaming" && (
@@ -1526,7 +1303,8 @@ export function LiquidGlassRatingBar({
                 )}
                 <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/15">
                   <div
-                    className={`animate-lg-cinema-progress h-full w-full rounded-full ${
+                    key={sequenceKey}
+                    className={`bar-anim-progress h-full w-full rounded-full ${
                       viewerPreset === "tv"
                         ? "bg-sky-400/75"
                         : "bg-amber-400/85"
@@ -1569,29 +1347,28 @@ export function LiquidGlassRatingBar({
         singleLineCapsule
       )}
 
-      {/* Custom Mode Builder Controls */}
+      {/* Controles del Modo Personalizado */}
       {barMode === "custom" && (
         <div className="relative z-10 mt-4 space-y-4 rounded-2xl border border-white/10 bg-zinc-950/65 p-4">
-          {/* Linked Number + Color + Unique Sound Circles */}
           <div>
             <p className="mb-2.5 text-xs font-medium text-zinc-400">
               {t.lgPickAgeCircle}
             </p>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
               {LINKED_RATING_CIRCLES.map((circle) => {
-                const isSelected = customRatingId === circle.id;
+                const selected = customRatingId === circle.id;
                 const soundMeta = AGE_SOUND_META[circle.numericValue];
-                const locSound = t.ageSounds[circle.numericValue];
+                const soundText = t.ageSounds[circle.numericValue];
                 return (
                   <button
                     key={circle.id}
                     type="button"
-                    title={`${circle.numberText} — ${locSound.name}`}
                     onClick={() => handleSelectCustomAge(circle)}
-                    className={`group flex items-center gap-2 rounded-full border px-2 py-1.5 pr-3 text-left transition-all duration-300 cursor-pointer ${
-                      isSelected
-                        ? "border-white/35 bg-white/12 shadow-lg"
-                        : "border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 hover:bg-zinc-900"
+                    title={`${soundText.colorName} · ${soundText.name}`}
+                    className={`flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
+                      selected
+                        ? "border-white/40 bg-white/15 text-white"
+                        : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                     }`}
                   >
                     <span
@@ -1600,22 +1377,18 @@ export function LiquidGlassRatingBar({
                           "--circle-neon": circle.neonBorder,
                           "--circle-tint": circle.neonTint,
                           "--circle-deep": circle.neonDeep,
-                          "--circle-glow": circle.glow,
                         } as React.CSSProperties
                       }
-                      className={`keep-dark liquid-glass-circle flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-quicksand font-bold ${
-                        circle.numberText.length >= 3 ? "text-[10px]" : "text-sm"
+                      className={`bar-badge-liquid flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-quicksand font-bold text-white ${
+                        circle.numberText.length >= 3
+                          ? "text-[9px]"
+                          : "text-xs"
                       }`}
                     >
-                      <span className="lg-neon-number">{circle.numberText}</span>
+                      {circle.numberText}
                     </span>
-                    <span className="leading-tight">
-                      <span className="block text-[11px] font-semibold text-zinc-100">
-                        {soundMeta.emoji} {locSound.name}
-                      </span>
-                      <span className="block text-[10px] text-zinc-400">
-                        {locSound.colorName}
-                      </span>
+                    <span className="truncate font-medium">
+                      {soundMeta.emoji} {soundText.name}
                     </span>
                   </button>
                 );
@@ -1623,35 +1396,39 @@ export function LiquidGlassRatingBar({
             </div>
           </div>
 
-          {/* Decentralized emoji warnings by thematic cluster (filtered by selected age) */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-medium text-zinc-400">
-                {t.lgQuickWarnings}
-              </p>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-900/90 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
-                <span>
+                {t.lgQuickWarnings}{" "}
+                <strong className="text-zinc-200">
                   {customAgeBracket === "eri"
                     ? "ERI"
                     : customAgeBracket === 0
                       ? "TP"
                       : `+${customAgeBracket}`}
-                </span>
-                <span className="text-zinc-600">·</span>
-                <span>
-                  {SEVERITY_META[customAgeRule.maxSeverity].emoji}{" "}
+                </strong>{" "}
+                ·{" "}
+                <strong className="text-zinc-200">
                   {t.severities[customAgeRule.maxSeverity].label}
-                </span>
-                <span className="text-zinc-600">·</span>
-                <span>
-                  {customAgeRule.allowedCategories.length}/
-                  {EMOJI_CATEGORIES.length}
-                </span>
-              </span>
+                </strong>
+              </p>
+              {customChips.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomChips([]);
+                    triggerPlay();
+                  }}
+                  className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                >
+                  {t.clear}
+                </button>
+              )}
             </div>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+
+            <div className="space-y-2.5">
               {EMOJI_CLUSTERS.map((cluster) => {
-                const clusterCats = EMOJI_CATEGORIES.filter(
+                const cats = EMOJI_CATEGORIES.filter(
                   (c) => c.clusterId === cluster.id
                 );
                 return (
@@ -1659,44 +1436,38 @@ export function LiquidGlassRatingBar({
                     key={cluster.id}
                     className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5"
                   >
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <p className="mb-1.5 text-[11px] font-semibold text-zinc-400">
                       {t.clusters[cluster.id].label}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {clusterCats.map((cat) => {
-                        const isAllowed =
+                      {cats.map((cat) => {
+                        const allowed =
                           customAgeRule.allowedCategories.includes(cat.id);
-                        const active =
-                          isAllowed && customChips.some((c) => c.key === cat.id);
+                        const activeChip = customChips.find(
+                          (c) => c.key === cat.id
+                        );
                         const minAge = getMinAgeForCategory(cat.id);
                         return (
                           <button
                             key={cat.id}
                             type="button"
-                            disabled={!isAllowed}
+                            disabled={!allowed}
                             title={
-                              isAllowed
+                              allowed
                                 ? t.emojiShortLabels[cat.id]
-                                : minAge === "eri"
-                                  ? "ERI"
-                                  : `+${minAge}`
+                                : `+${minAge}`
                             }
                             onClick={() => togglePresetCategory(cat.id)}
-                            className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs transition-all ${
-                              !isAllowed
-                                ? "border-zinc-800/50 bg-zinc-950/30 text-zinc-600 opacity-40 cursor-not-allowed"
-                                : active
-                                  ? `${cat.pillClasses} ring-1 ring-white/25 font-medium cursor-pointer`
-                                  : "border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200 cursor-pointer"
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                              !allowed
+                                ? "border-zinc-800/60 bg-zinc-950/40 text-zinc-600 opacity-50 cursor-not-allowed"
+                                : activeChip
+                                  ? `${getChipClass("liquid", activeChip.severity)} cursor-pointer`
+                                  : "border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700 hover:text-white cursor-pointer"
                             }`}
                           >
                             <span>{cat.emoji}</span>
                             <span>{t.emojiShortLabels[cat.id]}</span>
-                            {!isAllowed && (
-                              <span className="text-[9px] font-semibold text-zinc-500">
-                                {minAge === "eri" ? "ERI" : `+${minAge}`}
-                              </span>
-                            )}
                           </button>
                         );
                       })}
@@ -1707,74 +1478,65 @@ export function LiquidGlassRatingBar({
             </div>
           </div>
 
-          {/* Add custom emoji + meaning */}
           <form
             onSubmit={handleAddCustomChip}
-            className="flex flex-col gap-2 border-t border-zinc-800/80 pt-3 sm:flex-row sm:flex-wrap sm:items-center"
+            className="flex flex-wrap items-center gap-2 border-t border-zinc-800/80 pt-3"
           >
-            <span className="text-xs text-zinc-400">{t.lgAddOwn}</span>
-            <div className="flex items-center gap-2 sm:flex-1">
-              <input
-                type="text"
-                maxLength={4}
-                value={newCustomEmoji}
-                onChange={(e) => setNewCustomEmoji(e.target.value)}
-                aria-label="Emoji"
-                className="w-12 shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 px-2 py-2 sm:py-1.5 text-center text-sm focus:border-amber-400/60 focus:outline-none"
-              />
-              <input
-                type="text"
-                value={newCustomMeaning}
-                onChange={(e) => setNewCustomMeaning(e.target.value)}
-                placeholder={t.lgAddPlaceholder}
-                className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 sm:py-1.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400/60 focus:outline-none"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                aria-label={t.minIntensity}
-                value={clampSeverityToAge(newCustomSeverity, customAgeBracket)}
-                onChange={(e) =>
-                  setNewCustomSeverity(e.target.value as Severity)
-                }
-                className="flex-1 sm:flex-none rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-2 sm:py-1.5 text-xs text-zinc-200 focus:border-amber-400/60 focus:outline-none cursor-pointer"
-              >
-                {allowedSeverities.map((sev) => (
-                  <option key={sev} value={sev}>
-                    {SEVERITY_META[sev].emoji} {t.severities[sev].label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-amber-500/20 border border-amber-500/40 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 transition-colors cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                {t.lgAdd}
-              </button>
-            </div>
+            <input
+              type="text"
+              value={newCustomEmoji}
+              onChange={(e) => setNewCustomEmoji(e.target.value)}
+              maxLength={4}
+              aria-label="Emoji personalizado"
+              className="w-12 rounded-xl border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-center text-base text-white focus:border-amber-400/60 focus:outline-none"
+            />
+            <input
+              type="text"
+              value={newCustomMeaning}
+              onChange={(e) => setNewCustomMeaning(e.target.value)}
+              placeholder={t.lgAddPlaceholder}
+              className="min-w-44 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400/60 focus:outline-none"
+            />
+            <select
+              value={clampSeverityToAge(newCustomSeverity, customAgeBracket)}
+              onChange={(e) => setNewCustomSeverity(e.target.value as Severity)}
+              aria-label="Intensidad del emoji personalizado"
+              className="rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-amber-400/60 focus:outline-none"
+            >
+              {allowedSeverities.map((sev) => (
+                <option key={sev} value={sev} className="bg-zinc-900">
+                  {t.severities[sev].label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {t.lgAdd}
+            </button>
           </form>
 
-          {customChips.some((c) => c.key.startsWith("custom-")) && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {customChips
-                .filter((c) => c.key.startsWith("custom-"))
-                .map((chip) => (
-                  <span
-                    key={chip.key}
-                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-100"
+          {customChips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {customChips.map((chip) => (
+                <span
+                  key={chip.key}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900/90 pl-2.5 pr-1.5 py-0.5 text-[11px] text-zinc-300"
+                >
+                  <span>{chip.emoji}</span>
+                  <span>{chip.meaning}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeCustomChip(chip.key)}
+                    aria-label={`Quitar ${chip.meaning}`}
+                    className="rounded-full p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-white cursor-pointer"
                   >
-                    {chip.emoji} {chip.meaning}
-                    <button
-                      type="button"
-                      onClick={() => removeCustomChip(chip.key)}
-                      aria-label={`Quitar ${chip.meaning}`}
-                      className="ml-0.5 text-amber-300/70 hover:text-white cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
             </div>
           )}
         </div>

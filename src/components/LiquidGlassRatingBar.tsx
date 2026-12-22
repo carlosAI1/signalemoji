@@ -216,7 +216,7 @@ interface LiquidGlassRatingBarProps {
  * Barra de clasificación memoizada con desvanecimientos orgánicos y fluidez continua:
  * - Fundido suave de salida (200 ms) antes de presentar otra obra, canal o diseño.
  * - Curvas naturales largas (cubic-bezier(0.16, 1, 0.3, 1)) sin cortes ni rebotes bruscos.
- * - Disolución televisiva gradual de 1.38 s con relevo cruzado a la mosca del canal.
+ * - Desvanecimiento televisivo de 320 ms con relevo cruzado a la mosca del canal.
  */
 export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
   item,
@@ -546,10 +546,10 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
         );
       }
 
-      // Compás 6 (TV / Streaming): Disolución rápida y suave de 520 ms con relevo cruzado a la mosca
+      // Compás 6 (TV / Streaming): desvanecimiento de 320 ms con relevo a la mosca
       if (isPlayerMode) {
         const exitStart =
-          cadenceDelay + (displayChips.length > 0 ? 2800 : 1800);
+          cadenceDelay + (displayChips.length > 0 ? 2000 : 1400);
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, exiting: true }));
@@ -562,12 +562,12 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, docked: true }));
-          }, exitStart + 220)
+          }, exitStart + 145)
         );
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, gone: true }));
-          }, exitStart + 540)
+          }, exitStart + 330)
         );
       }
     }

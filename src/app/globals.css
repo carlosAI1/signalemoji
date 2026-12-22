@@ -357,23 +357,15 @@ body {
   }
 }
 
-/* Disolución televisiva/cinematográfica larga y natural (1.38 s) */
+/* Desvanecimiento televisivo/cinematográfico breve y uniforme */
 @keyframes bar-broadcast-dissolve {
   0% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
-  45% {
-    opacity: 0.52;
-    transform: translate3d(0, -2px, 0) scale3d(0.994, 0.994, 1);
-  }
-  80% {
-    opacity: 0.14;
-    transform: translate3d(0, -4px, 0) scale3d(0.988, 0.988, 1);
-  }
   100% {
     opacity: 0;
-    transform: translate3d(0, -5px, 0) scale3d(0.984, 0.984, 1);
+    transform: translate3d(0, -3px, 0) scale3d(0.99, 0.99, 1);
   }
 }
 
@@ -482,9 +474,9 @@ body {
   opacity: 1;
   margin-left: 0.375rem;
   transition:
-    grid-template-columns 280ms var(--ease-fluid),
-    opacity 180ms cubic-bezier(0.4, 0, 0.2, 1),
-    margin-left 280ms var(--ease-fluid);
+    grid-template-columns 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 140ms cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 180ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bar-chip-label-wrap.is-collapsed {
@@ -500,7 +492,7 @@ body {
 
 .bar-anim-exit {
   backface-visibility: hidden;
-  animation: bar-broadcast-dissolve 520ms var(--ease-fluid) forwards;
+  animation: bar-broadcast-dissolve 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .bar-anim-progress {

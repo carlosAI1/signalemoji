@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   EMOJI_CATEGORIES,
   EMOJI_CLUSTERS,
@@ -43,16 +43,25 @@ export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
     Partial<Record<EmojiGroupId, { severity: Severity; summary: string }>>
   >({});
   const [error, setError] = useState("");
+  const [isClosing, setIsClosing] = useState(false);
 
-  // Cierra el modal al pulsar Escape para accesibilidad por teclado
+  const handleCloseSmooth = useCallback(() => {
+    setIsClosing(true);
+    window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 230);
+  }, [onClose]);
+
+  // Cierra el modal al pulsar Escape con desvanecimiento suave
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleCloseSmooth();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleCloseSmooth]);
 
   if (!isOpen) return null;
 
@@ -141,19 +150,23 @@ export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
     setSynopsis("");
     setSelectedWarnings({});
     setError("");
-    onClose();
+    handleCloseSmooth();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-      onClick={onClose}
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-black/82 p-0 sm:items-center sm:p-4 ${
+        isClosing ? "ui-backdrop-out" : "ui-backdrop-in"
+      }`}
+      onClick={handleCloseSmooth}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-modal-title"
     >
       <div
-        className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-zinc-800 bg-[#11141c] p-4 shadow-2xl shadow-black/70 sm:max-h-[90vh] sm:rounded-3xl sm:p-6"
+        className={`relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-zinc-800 bg-[#11141c] p-4 shadow-2xl shadow-black/70 sm:max-h-[90vh] sm:rounded-3xl sm:p-6 ${
+          isClosing ? "ui-sheet-out" : "ui-sheet-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
@@ -168,7 +181,7 @@ export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseSmooth}
             aria-label="Cerrar formulario"
             className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:text-white cursor-pointer"
           >
@@ -397,8 +410,8 @@ export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
           <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white cursor-pointer"
+              onClick={handleCloseSmooth}
+              className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
               {t.cancel}
             </button>

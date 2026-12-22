@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   EMOJI_CATEGORY_MAP,
   MEDIA_TYPE_META,
@@ -38,16 +38,25 @@ export function MediaDetailModal({
     Record<string, boolean>
   >({});
   const [copied, setCopied] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
-  // Permite cerrar el modal con la tecla Escape para accesibilidad por teclado
+  const handleCloseSmooth = useCallback(() => {
+    setIsClosing(true);
+    window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 230);
+  }, [onClose]);
+
+  // Permite cerrar el modal con la tecla Escape con desvanecimiento suave
   useEffect(() => {
     if (!item) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleCloseSmooth();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [item, onClose]);
+  }, [item, handleCloseSmooth]);
 
   if (!item) return null;
 
@@ -75,14 +84,18 @@ export function MediaDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-4"
-      onClick={onClose}
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-black/82 p-0 sm:items-center sm:p-4 ${
+        isClosing ? "ui-backdrop-out" : "ui-backdrop-in"
+      }`}
+      onClick={handleCloseSmooth}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
     >
       <div
-        className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-zinc-800 bg-[#11141c] p-4 shadow-2xl shadow-black/70 sm:max-h-[90vh] sm:rounded-3xl sm:p-6"
+        className={`relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-zinc-800 bg-[#11141c] p-4 shadow-2xl shadow-black/70 sm:max-h-[90vh] sm:rounded-3xl sm:p-6 ${
+          isClosing ? "ui-sheet-out" : "ui-sheet-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -126,7 +139,7 @@ export function MediaDetailModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseSmooth}
             aria-label="Cerrar detalle"
             className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:border-zinc-700 hover:text-white transition-colors cursor-pointer"
           >
@@ -290,7 +303,7 @@ export function MediaDetailModal({
                         )}
                       </button>
                       {isRevealed && (
-                        <p className="mt-2 rounded-xl border border-amber-500/20 bg-zinc-950/80 p-3 text-xs leading-relaxed text-zinc-300">
+                        <p className="ui-accordion-in mt-2 rounded-xl border border-amber-500/20 bg-zinc-950/80 p-3 text-xs leading-relaxed text-zinc-300">
                           {warning.spoilerContext}
                         </p>
                       )}
@@ -309,7 +322,7 @@ export function MediaDetailModal({
               type="button"
               onClick={() => {
                 onDeleteCustom(item.id);
-                onClose();
+                handleCloseSmooth();
               }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-300 hover:bg-red-500/20 transition-colors cursor-pointer"
             >
@@ -321,7 +334,7 @@ export function MediaDetailModal({
           )}
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseSmooth}
             className="rounded-xl bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 transition-colors cursor-pointer"
           >
             {t.lgClose}

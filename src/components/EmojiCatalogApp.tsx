@@ -28,10 +28,10 @@ import { EmojiGlossary } from "./EmojiGlossary";
 import { LiquidGlassRatingBar } from "./LiquidGlassRatingBar";
 import { MediaCard } from "./MediaCard";
 import { MediaDetailModal } from "./MediaDetailModal";
+import { PreloadSplash } from "./PreloadSplash";
 import {
   BookOpen,
   ChevronDown,
-  ChevronUp,
   Filter,
   Grid2x2,
   Layers,
@@ -130,6 +130,9 @@ export function EmojiCatalogApp() {
   const [expandedGroups, setExpandedGroups] = useState<
     Record<string, boolean>
   >({});
+  const [closingGroups, setClosingGroups] = useState<Record<string, boolean>>(
+    {}
+  );
   const [, startTransition] = useTransition();
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
@@ -137,8 +140,12 @@ export function EmojiCatalogApp() {
   const [featuredItemId, setFeaturedItemId] = useState<string>(
     "serie-young-justice"
   );
+  const [splashMounted, setSplashMounted] = useState(true);
+  const [barReadyToPlay, setBarReadyToPlay] = useState(false);
+  const [initialSoundEnabled, setInitialSoundEnabled] = useState(true);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersClosing, setFiltersClosing] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -164,15 +171,23 @@ export function EmojiCatalogApp() {
     };
   }, [langMenuOpen]);
 
-  // Cierra el pop-up de filtros al pulsar Escape y bloquea el scroll del fondo
+  const closeFiltersSmooth = useCallback(() => {
+    setFiltersClosing(true);
+    window.setTimeout(() => {
+      setFiltersOpen(false);
+      setFiltersClosing(false);
+    }, 230);
+  }, []);
+
+  // Cierra el pop-up de filtros al pulsar Escape con desvanecimiento suave
   useEffect(() => {
     if (!filtersOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFiltersOpen(false);
+      if (event.key === "Escape") closeFiltersSmooth();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [filtersOpen]);
+  }, [filtersOpen, closeFiltersSmooth]);
 
   const activeLocaleObj =
     LOCALES.find((l) => l.id === locale) ?? LOCALES[0];
@@ -207,6 +222,41 @@ export function EmojiCatalogApp() {
 
   const handleSelectItem = useCallback((item: MediaItem) => {
     setActiveItem(item);
+  }, []);
+
+  const handleSelectFeaturedItem = useCallback((selected: MediaItem) => {
+    setFeaturedItemId(selected.id);
+  }, []);
+
+  const handlePreloadStartBar = useCallback(
+    ({ soundEnabled }: { soundEnabled: boolean }) => {
+      setInitialSoundEnabled(soundEnabled);
+      setBarReadyToPlay(true);
+    },
+    []
+  );
+
+  const handlePreloadUnmount = useCallback(() => {
+    setSplashMounted(false);
+  }, []);
+
+  const toggleAccordionGroup = useCallback((categoryId: string) => {
+    setExpandedGroups((prev) => {
+      const currentlyOpen = !!prev[categoryId];
+      if (currentlyOpen) {
+        setClosingGroups((c) => ({ ...c, [categoryId]: true }));
+        window.setTimeout(() => {
+          setExpandedGroups((inner) => ({ ...inner, [categoryId]: false }));
+          setClosingGroups((c) => {
+            const next = { ...c };
+            delete next[categoryId];
+            return next;
+          });
+        }, 220);
+        return prev;
+      }
+      return { ...prev, [categoryId]: true };
+    });
   }, []);
 
   const toggleEmoji = (id: EmojiGroupId) => {
@@ -359,6 +409,12 @@ export function EmojiCatalogApp() {
 
   return (
     <div className="mx-auto w-full max-w-400 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 xl:px-10">
+      {splashMounted && (
+        <PreloadSplash
+          onStartBar={handlePreloadStartBar}
+          onComplete={handlePreloadUnmount}
+        />
+      )}
       {/* Enlace accesible para saltar directamente al contenido principal */}
       <a
         href="#main-content"
@@ -430,7 +486,7 @@ export function EmojiCatalogApp() {
               <div
                 role="listbox"
                 aria-label="Idiomas disponibles"
-                className="absolute left-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-1.5 shadow-2xl shadow-black/85 xl:left-auto xl:right-0"
+                className="ui-popover-in absolute left-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-1.5 shadow-2xl shadow-black/85 xl:left-auto xl:right-0"
               >
                 {LOCALES.map((loc) => {
                   const selected = locale === loc.id;
@@ -640,18 +696,22 @@ export function EmojiCatalogApp() {
         </div>
       )}
 
-      {/* Pop-up modal de filtros (bottom-sheet en móvil, centrado en tablet y escritorio) */}
+      {/* Pop-up modal de filtros con desvanecimiento suave de apertura y cierre */}
       {filtersOpen && viewMode !== "glossary" && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-          onClick={() => setFiltersOpen(false)}
+          className={`fixed inset-0 z-50 flex items-end justify-center bg-black/82 p-0 sm:items-center sm:p-4 ${
+            filtersClosing ? "ui-backdrop-out" : "ui-backdrop-in"
+          }`}
+          onClick={closeFiltersSmooth}
           role="dialog"
           aria-modal="true"
           aria-labelledby="filters-modal-title"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#11141c] shadow-2xl shadow-black/80 sm:rounded-3xl"
+            className={`relative flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#11141c] shadow-2xl shadow-black/80 sm:rounded-3xl ${
+              filtersClosing ? "ui-sheet-out" : "ui-sheet-in"
+            }`}
           >
             {/* Cabecera fija del pop-up */}
             <div className="flex items-center justify-between border-b border-zinc-800/90 px-5 py-4">
@@ -682,7 +742,7 @@ export function EmojiCatalogApp() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setFiltersOpen(false)}
+                  onClick={closeFiltersSmooth}
                   aria-label={t.lgClose}
                   className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:border-zinc-700 hover:text-white transition-colors cursor-pointer"
                 >
@@ -858,7 +918,7 @@ export function EmojiCatalogApp() {
             <div className="flex items-center justify-end gap-2 border-t border-zinc-800/90 bg-zinc-950/70 px-5 py-3.5">
               <button
                 type="button"
-                onClick={() => setFiltersOpen(false)}
+                onClick={closeFiltersSmooth}
                 className="w-full sm:w-auto rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer"
               >
                 {t.lgClose}
@@ -875,14 +935,16 @@ export function EmojiCatalogApp() {
             <LiquidGlassRatingBar
               item={featuredItem}
               catalog={catalog}
-              onSelectItem={(selected) => setFeaturedItemId(selected.id)}
+              onSelectItem={handleSelectFeaturedItem}
               variant="showcase"
+              defaultSoundEnabled={initialSoundEnabled}
+              readyToPlay={barReadyToPlay}
             />
           )}
 
           {/* VIEW 1: GROUPED BY EMOJI */}
           {viewMode === "grouped" && (
-            <div className="space-y-5">
+            <div className="ui-view-fade space-y-5">
               {emojiGroups.length === 0 ? (
                 <div className="rounded-3xl border border-zinc-800 bg-zinc-900/40 p-10">
                   <p className="text-3xl" aria-hidden="true">
@@ -905,6 +967,8 @@ export function EmojiCatalogApp() {
               ) : (
                 emojiGroups.map(({ category, items }) => {
                   const isExpanded = !!expandedGroups[category.id];
+                  const isClosingGroup = !!closingGroups[category.id];
+                  const isVisuallyOpen = isExpanded && !isClosingGroup;
                   const cineCount = items.filter((i) => i.type === "cine").length;
                   const serieCount = items.filter(
                     (i) => i.type === "serie"
@@ -922,17 +986,13 @@ export function EmojiCatalogApp() {
                   return (
                     <section
                       key={category.id}
-                      className={`cv-auto overflow-hidden rounded-3xl border bg-linear-to-b ${category.cardBorderClasses} bg-zinc-950/40`}
+                      className={`cv-auto overflow-hidden rounded-3xl border bg-linear-to-b ${category.cardBorderClasses} bg-zinc-950/40 transition-colors duration-300`}
                     >
                       <button
                         type="button"
-                        onClick={() =>
-                          setExpandedGroups((prev) => ({
-                            ...prev,
-                            [category.id]: !prev[category.id],
-                          }))
-                        }
-                        className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left transition-colors hover:bg-white/2 cursor-pointer"
+                        aria-expanded={isVisuallyOpen}
+                        onClick={() => toggleAccordionGroup(category.id)}
+                        className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left transition-colors duration-200 hover:bg-white/3 cursor-pointer"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span
@@ -970,17 +1030,23 @@ export function EmojiCatalogApp() {
                             {mangaCount > 0 && <span>🎌 {mangaCount}</span>}
                           </div>
                           <span className="rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400">
-                            {isExpanded ? (
-                              <ChevronUp className="h-4 w-4" />
-                            ) : (
-                              <ChevronDown className="h-4 w-4" />
-                            )}
+                            <ChevronDown
+                              className={`h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                isVisuallyOpen ? "rotate-180" : ""
+                              }`}
+                            />
                           </span>
                         </div>
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-zinc-800/60 p-3.5 sm:p-5 pt-4">
+                        <div
+                          className={`border-t border-zinc-800/60 p-3.5 sm:p-5 pt-4 ${
+                            isClosingGroup
+                              ? "ui-accordion-out"
+                              : "ui-accordion-in"
+                          }`}
+                        >
                           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 sm:gap-4">
                             {items.map((item) => (
                               <MediaCard
@@ -1002,7 +1068,7 @@ export function EmojiCatalogApp() {
 
           {/* VIEW 2: FLAT CATALOG */}
           {viewMode === "catalog" && (
-            <div>
+            <div className="ui-view-fade">
               {filteredItems.length === 0 ? (
                 <div className="rounded-3xl border border-zinc-800 bg-zinc-900/40 p-10">
                   <p className="text-3xl" aria-hidden="true">
@@ -1038,10 +1104,12 @@ export function EmojiCatalogApp() {
 
           {/* VIEW 3: EMOJI GLOSSARY */}
           {viewMode === "glossary" && (
-            <EmojiGlossary
-              catalog={catalog}
-              onExploreCategory={handleExploreFromGlossary}
-            />
+            <div className="ui-view-fade">
+              <EmojiGlossary
+                catalog={catalog}
+                onExploreCategory={handleExploreFromGlossary}
+              />
+            </div>
           )}
       </div>
 

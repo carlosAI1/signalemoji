@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AGE_RATING_RULES,
   EMOJI_CATEGORIES,
@@ -154,6 +154,7 @@ interface DisplayWarningChip {
 }
 
 interface PlaybackState {
+  fadingOut: boolean;
   showCircle: boolean;
   showCapsule: boolean;
   visibleChips: number;
@@ -164,10 +165,12 @@ interface PlaybackState {
   collapsed: boolean;
   expandedChipKey: string | null;
   exiting: boolean;
+  docked: boolean;
   gone: boolean;
 }
 
 const EMPTY_PLAYBACK: PlaybackState = {
+  fadingOut: false,
   showCircle: false,
   showCapsule: false,
   visibleChips: 0,
@@ -178,6 +181,7 @@ const EMPTY_PLAYBACK: PlaybackState = {
   collapsed: false,
   expandedChipKey: null,
   exiting: false,
+  docked: false,
   gone: false,
 };
 
@@ -205,20 +209,22 @@ interface LiquidGlassRatingBarProps {
   onSelectItem?: (item: MediaItem) => void;
   variant?: "showcase" | "compact";
   defaultSoundEnabled?: boolean;
+  readyToPlay?: boolean;
 }
 
 /**
- * Barra de clasificación con coreografía visual melódica y muestras reales de instrumentos.
- * - Distintivo con entrada elástica, halo acústico y pulso rítmico en cada nota.
- * - Despliegue fluido de cápsula con barrido de luz especular (al abrir y al resolver el acorde).
- * - Chips con entrada en arco musical y plegado escalonado suave en cascada (`1fr -> 0fr`).
+ * Barra de clasificación memoizada con desvanecimientos orgánicos y fluidez continua:
+ * - Fundido suave de salida (200 ms) antes de presentar otra obra, canal o diseño.
+ * - Curvas naturales largas (cubic-bezier(0.16, 1, 0.3, 1)) sin cortes ni rebotes bruscos.
+ * - Disolución televisiva gradual de 1.38 s con relevo cruzado a la mosca del canal.
  */
-export function LiquidGlassRatingBar({
+export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
   item,
   catalog,
   onSelectItem,
   variant = "showcase",
   defaultSoundEnabled = true,
+  readyToPlay = true,
 }: LiquidGlassRatingBarProps) {
   const { t } = useI18n();
   const [barMode, setBarMode] = useState<"catalog" | "custom">("catalog");
@@ -228,7 +234,14 @@ export function LiquidGlassRatingBar({
   const [rtveChannelId, setRtveChannelId] = useState<RtveChannelId>("la1");
   const [atresChannelId, setAtresChannelId] =
     useState<AtresmediaChannelId>("antena3");
+
   const [soundEnabled, setSoundEnabled] = useState(defaultSoundEnabled);
+  const [prevDefaultSound, setPrevDefaultSound] = useState(defaultSoundEnabled);
+  if (prevDefaultSound !== defaultSoundEnabled) {
+    setPrevDefaultSound(defaultSoundEnabled);
+    setSoundEnabled(defaultSoundEnabled);
+  }
+
   const [isPlayerMode, setIsPlayerMode] = useState(false);
   const [viewerPreset, setViewerPreset] = useState<"tv" | "streaming">("tv");
   const [activePhaseIndex, setActivePhaseIndex] = useState(0);
@@ -256,16 +269,21 @@ export function LiquidGlassRatingBar({
   const chipsScrollRef = useRef<HTMLDivElement | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
   const userInteractedRef = useRef(false);
+  const hasVisibleBarRef = useRef(false);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
+    soundEngine.setMutedSmooth(!soundEnabled);
   }, [soundEnabled]);
+
+  useEffect(() => {
+    hasVisibleBarRef.current = playback.showCircle && !playback.gone;
+  }, [playback.showCircle, playback.gone]);
 
   useEffect(() => {
     soundEngine.bindGlobalUnlock();
   }, []);
 
-  // Cierra el desplegable de diseños al hacer clic fuera o pulsar Escape
   useEffect(() => {
     if (!lookMenuOpen) return;
     const onOutside = (e: MouseEvent) => {
@@ -287,7 +305,6 @@ export function LiquidGlassRatingBar({
     };
   }, [lookMenuOpen]);
 
-  // Reinicio de fase al cambiar de obra
   const [prevItemId, setPrevItemId] = useState(item.id);
   if (prevItemId !== item.id) {
     setPrevItemId(item.id);
@@ -393,38 +410,57 @@ export function LiquidGlassRatingBar({
 
   const sequenceKey =
     activeMode === "custom"
-      ? `custom-${customRatingId}-${customChips.map((c) => `${c.key}:${c.severity}`).join(",")}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`
-      : `${item.id}-${currentPhase?.id ?? "all"}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`;
+      ? `custom-${readyToPlay ? "go" : "wait"}-${customRatingId}-${customChips.map((c) => `${c.key}:${c.severity}`).join(",")}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`
+      : `${item.id}-${readyToPlay ? "go" : "wait"}-${currentPhase?.id ?? "all"}-${barLook}-${rtveChannelId}-${atresChannelId}-${isPlayerMode ? viewerPreset : "std"}-${playNonce}`;
 
-  const [prevSeqKey, setPrevSeqKey] = useState(sequenceKey);
-  if (prevSeqKey !== sequenceKey) {
-    setPrevSeqKey(sequenceKey);
-    setPlayback(EMPTY_PLAYBACK);
-  }
-
-  // Partitura temporal sincronizada entre animación visual y melodía real
+  // Partitura temporal con fundido previo suave (sin cortes bruscos al cambiar)
   useEffect(() => {
     clearTimers();
-    const shouldPlaySound = userInteractedRef.current || variant === "compact";
-    const ageNum = ratingStyle.numericValue;
-    const chipStepMs = 240;
+    if (!readyToPlay) {
+      return clearTimers;
+    }
 
-    // Compás 1: Entrada elástica del distintivo + halo acústico + motivo de firma
+    const shouldPlaySound =
+      userInteractedRef.current || soundEngine.isReady() || variant === "compact";
+    const ageNum = ratingStyle.numericValue;
+    const chipStepMs = 175;
+    const softLeadOut = hasVisibleBarRef.current ? 200 : 0;
+
+    // Si ya había una barra en pantalla, se desvanece suavemente durante 200 ms antes de brotar la nueva
+    if (softLeadOut > 0) {
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setPlayback((prev) => ({
+            ...prev,
+            fadingOut: true,
+            isPlayingMelody: false,
+          }));
+        }, 0)
+      );
+
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setPlayback(EMPTY_PLAYBACK);
+        }, softLeadOut)
+      );
+    }
+
+    // Compás 1: Aparición orgánica del distintivo + onda acústica + motivo musical
     timersRef.current.push(
       window.setTimeout(() => {
-        setPlayback((prev) => ({
-          ...prev,
+        setPlayback({
+          ...EMPTY_PLAYBACK,
           showCircle: true,
-          haloTick: prev.haloTick + 1,
+          haloTick: 1,
           isPlayingMelody: true,
-        }));
+        });
         if (shouldPlaySound && soundEnabledRef.current) {
           soundEngine.playCirclePop(ageNum);
         }
-      }, 35)
+      }, softLeadOut + 24)
     );
 
-    // Compás 2: Despliegue sedoso de la cápsula + primer barrido de luz especular
+    // Compás 2: Despliegue sedoso de la cápsula + caricia de luz especular
     timersRef.current.push(
       window.setTimeout(() => {
         setPlayback((prev) => ({
@@ -435,10 +471,10 @@ export function LiquidGlassRatingBar({
         if (shouldPlaySound && soundEnabledRef.current) {
           soundEngine.playGlassExpand(ageNum);
         }
-      }, 240)
+      }, softLeadOut + 185)
     );
 
-    // Compás 3: Frase melódica progresiva chip a chip + pulso rítmico del distintivo
+    // Compás 3: Entrada legato superpuesta de cada chip + respiración del distintivo
     displayChips.forEach((chip, index) => {
       timersRef.current.push(
         window.setTimeout(() => {
@@ -455,12 +491,13 @@ export function LiquidGlassRatingBar({
               displayChips.length
             );
           }
-        }, 460 + index * chipStepMs)
+        }, softLeadOut + 340 + index * chipStepMs)
       );
     });
 
-    // Compás 4: Acorde arpegiado de resolución + segundo halo y destello de cadencia
-    const cadenceDelay = 460 + displayChips.length * chipStepMs + 240;
+    // Compás 4: Acorde arpegiado de resolución + halo suave final
+    const cadenceDelay =
+      softLeadOut + 340 + displayChips.length * chipStepMs + 210;
     timersRef.current.push(
       window.setTimeout(() => {
         setPlayback((prev) => ({
@@ -474,7 +511,6 @@ export function LiquidGlassRatingBar({
       }, cadenceDelay)
     );
 
-    // Fin del indicador del ecualizador tras extinguirse la cola del acorde
     timersRef.current.push(
       window.setTimeout(() => {
         setPlayback((prev) => ({ ...prev, isPlayingMelody: false }));
@@ -486,19 +522,19 @@ export function LiquidGlassRatingBar({
         window.setTimeout(() => {
           setActivePhaseIndex((idx) => idx + 1);
           setPlayNonce((n) => n + 1);
-        }, cadenceDelay + 1550)
+        }, cadenceDelay + 1450)
       );
     } else {
       if (autoAdvancePhase) {
         timersRef.current.push(
           window.setTimeout(
             () => setAutoAdvancePhase(false),
-            cadenceDelay + 300
+            cadenceDelay + 280
           )
         );
       }
 
-      // Compás 5: Plegado suave en cascada de izquierda a derecha
+      // Compás 5: Plegado orgánico en cascada (opacidad + ancho fluido)
       if (displayChips.length > 0) {
         timersRef.current.push(
           window.setTimeout(() => {
@@ -506,14 +542,14 @@ export function LiquidGlassRatingBar({
             if (shouldPlaySound && soundEnabledRef.current && !isPlayerMode) {
               soundEngine.playGlassExit();
             }
-          }, cadenceDelay + 1950)
+          }, cadenceDelay + 1750)
         );
       }
 
-      // Compás 6 (TV / Streaming): Disolución suave y acople del distintivo a la mosca
+      // Compás 6 (TV / Streaming): Disolución larga de 1.38 s con relevo cruzado a la mosca
       if (isPlayerMode) {
         const exitStart =
-          cadenceDelay + (displayChips.length > 0 ? 3800 : 2300);
+          cadenceDelay + (displayChips.length > 0 ? 3500 : 2200);
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, exiting: true }));
@@ -522,10 +558,16 @@ export function LiquidGlassRatingBar({
             }
           }, exitStart)
         );
+        // A mitad de la disolución, brota suavemente el distintivo junto a la mosca del canal
+        timersRef.current.push(
+          window.setTimeout(() => {
+            setPlayback((prev) => ({ ...prev, docked: true }));
+          }, exitStart + 520)
+        );
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, gone: true }));
-          }, exitStart + 640)
+          }, exitStart + 1400)
         );
       }
     }
@@ -533,6 +575,7 @@ export function LiquidGlassRatingBar({
     return clearTimers;
   }, [
     sequenceKey,
+    readyToPlay,
     clearTimers,
     displayChips,
     ratingStyle.numericValue,
@@ -543,15 +586,23 @@ export function LiquidGlassRatingBar({
     variant,
   ]);
 
-  // Auto-scroll suave en pantallas estrechas cuando entran muchos chips
+  // Auto-scroll diferido a rAF solo si la tira desborda en pantallas pequeñas
   useEffect(() => {
-    const el = chipsScrollRef.current;
-    if (!el) return;
-    if (playback.collapsed) {
-      el.scrollTo({ left: 0, behavior: "smooth" });
-    } else if (playback.visibleChips > 0 && el.scrollWidth > el.clientWidth) {
-      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
-    }
+    const rafId = window.requestAnimationFrame(() => {
+      const el = chipsScrollRef.current;
+      if (!el) return;
+      if (playback.collapsed) {
+        if (el.scrollLeft > 0) {
+          el.scrollTo({ left: 0, behavior: "smooth" });
+        }
+      } else if (
+        playback.visibleChips > 0 &&
+        el.scrollWidth > el.clientWidth + 4
+      ) {
+        el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [playback.visibleChips, playback.collapsed]);
 
   const ageSoundMeta = AGE_SOUND_META[ratingStyle.numericValue];
@@ -695,7 +746,7 @@ export function LiquidGlassRatingBar({
     playback.isPlayingMelody && soundEnabled ? (
       <span
         aria-hidden="true"
-        className="ml-1 inline-flex items-end gap-0.5 h-3"
+        className="ui-view-fade ml-1 inline-flex items-end gap-0.5 h-3"
       >
         <span
           className="bar-eq-bar bg-amber-300"
@@ -717,10 +768,14 @@ export function LiquidGlassRatingBar({
     ) : null;
 
   const singleLineCapsule = (
-    <div className="relative w-full max-w-full py-2">
+    <div
+      className={`relative flex min-h-16 w-full max-w-full items-center py-1.5 ${
+        playback.fadingOut ? "bar-anim-soft-out" : ""
+      }`}
+    >
       <div
         style={capsuleStyleVars}
-        className={`relative inline-flex max-w-full items-center flex-nowrap ${
+        className={`relative inline-flex max-w-full items-center flex-nowrap transition-[background-color,border-color] duration-300 ${
           isRtveLook
             ? "rounded-2xl"
             : isAtresLook
@@ -742,7 +797,6 @@ export function LiquidGlassRatingBar({
             : "border border-transparent bg-transparent"
         }`}
       >
-        {/* Barrido de luz especular al desplegar la cápsula y al sonar el acorde final */}
         {playback.showCapsule && playback.sweepTick > 0 && (
           <div className="bar-light-overlay" aria-hidden="true">
             <div key={playback.sweepTick} className="bar-light-ribbon" />
@@ -789,7 +843,7 @@ export function LiquidGlassRatingBar({
         {playback.showCapsule && displayChips.length > 0 && (
           <div
             aria-hidden="true"
-            className={`h-6 w-0.5 shrink-0 ${
+            className={`h-6 w-0.5 shrink-0 transition-opacity duration-500 ${
               isRtveLook || isAtresLook
                 ? "rounded-full opacity-85"
                 : "bg-linear-to-b from-transparent via-white/35 to-transparent"
@@ -812,7 +866,7 @@ export function LiquidGlassRatingBar({
                 !playback.collapsed || playback.expandedChipKey === chip.key;
               const collapseDelay =
                 playback.collapsed && playback.expandedChipKey !== chip.key
-                  ? `${index * 55}ms`
+                  ? `${index * 48}ms`
                   : "0ms";
 
               return (
@@ -855,7 +909,7 @@ export function LiquidGlassRatingBar({
                       : isAtresLook
                         ? "rounded-lg"
                         : "rounded-full"
-                  } px-2.5 py-1.5 text-xs font-semibold cursor-pointer`}
+                  } px-2.5 py-1.5 text-xs font-semibold transition-transform duration-200 hover:brightness-110 active:scale-97 cursor-pointer`}
                 >
                   <span
                     className="bar-anim-emoji text-base leading-none"
@@ -883,7 +937,7 @@ export function LiquidGlassRatingBar({
   );
 
   const phaseSwitcherBar = phases ? (
-    <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/20 bg-zinc-950/65 px-3 py-2">
+    <div className="ui-view-fade relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/20 bg-zinc-950/65 px-3 py-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300">
           <ArrowRightLeft className="h-3.5 w-3.5" />
@@ -900,7 +954,7 @@ export function LiquidGlassRatingBar({
                 setActivePhaseIndex(idx);
                 triggerPlay();
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-medium transition-colors duration-200 cursor-pointer ${
                 active
                   ? "border-white/30 bg-white/15 text-white shadow-sm"
                   : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200"
@@ -918,7 +972,7 @@ export function LiquidGlassRatingBar({
       <button
         type="button"
         onClick={handlePlayToneShift}
-        className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 sm:py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+        className={`inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 sm:py-1 text-[11px] font-semibold transition-colors duration-200 cursor-pointer ${
           autoAdvancePhase
             ? "border-amber-400/60 bg-amber-500/25 text-amber-100"
             : "border-amber-500/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
@@ -929,7 +983,10 @@ export function LiquidGlassRatingBar({
       </button>
 
       {currentPhase && (
-        <p className="w-full text-[11px] text-zinc-400">
+        <p
+          key={currentPhase.id}
+          className="ui-view-fade w-full text-[11px] text-zinc-400"
+        >
           <strong className="text-zinc-200">
             {currentPhase.label} ({currentPhase.years}):
           </strong>{" "}
@@ -952,7 +1009,7 @@ export function LiquidGlassRatingBar({
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900/90 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900/90 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors duration-200 cursor-pointer"
             >
               <Play className="h-3 w-3 fill-current" />
               {t.lgReplay}
@@ -964,7 +1021,7 @@ export function LiquidGlassRatingBar({
                 setSoundEnabled((s) => !s);
               }}
               aria-label={soundEnabled ? "Silenciar sonido" : "Activar sonido"}
-              className={`rounded-lg border p-1 transition-colors cursor-pointer ${
+              className={`rounded-lg border p-1 transition-colors duration-200 cursor-pointer ${
                 soundEnabled
                   ? "border-amber-500/35 bg-amber-500/15 text-amber-200"
                   : "border-zinc-800 bg-zinc-900 text-zinc-500 hover:text-zinc-300"
@@ -1000,7 +1057,7 @@ export function LiquidGlassRatingBar({
                 setBarMode("catalog");
                 triggerPlay();
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors duration-200 cursor-pointer ${
                 barMode === "catalog"
                   ? "bg-white/15 text-white"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -1015,7 +1072,7 @@ export function LiquidGlassRatingBar({
                 setBarMode("custom");
                 triggerPlay();
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:py-1 font-medium transition-colors duration-200 cursor-pointer ${
                 barMode === "custom"
                   ? "bg-amber-500/20 text-amber-200"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -1034,14 +1091,14 @@ export function LiquidGlassRatingBar({
               aria-haspopup="listbox"
               aria-expanded={lookMenuOpen}
               aria-label="Elegir diseño de barra"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-950/90 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-white/25 hover:bg-zinc-900 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-950/90 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:border-white/25 hover:bg-zinc-900 transition-colors duration-200 cursor-pointer"
             >
               {barLook === "liquid" ? (
                 <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               ) : (
                 <span
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-xs"
+                  className="h-2.5 w-2.5 rounded-xs transition-colors duration-300"
                   style={{
                     backgroundColor:
                       barLook === "rtve"
@@ -1058,7 +1115,7 @@ export function LiquidGlassRatingBar({
                     : t.lgLookAtresmedia}
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   lookMenuOpen ? "rotate-180" : ""
                 }`}
               />
@@ -1068,7 +1125,7 @@ export function LiquidGlassRatingBar({
               <div
                 role="listbox"
                 aria-label="Diseños de barra disponibles"
-                className="absolute left-0 z-50 mt-1.5 w-48 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-1 shadow-2xl shadow-black/80"
+                className="ui-popover-in absolute left-0 z-50 mt-1.5 w-48 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-1 shadow-2xl shadow-black/80"
               >
                 {(
                   [
@@ -1089,7 +1146,7 @@ export function LiquidGlassRatingBar({
                         setLookMenuOpen(false);
                         triggerPlay();
                       }}
-                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                         selected
                           ? "bg-white/12 text-white font-semibold"
                           : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
@@ -1113,7 +1170,10 @@ export function LiquidGlassRatingBar({
           </div>
 
           {barMode === "catalog" ? (
-            <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+            <span
+              key={item.id}
+              className="ui-view-fade inline-flex flex-wrap items-center gap-1.5 text-xs text-zinc-400"
+            >
               <span>
                 {typeMeta.emoji}{" "}
                 <strong className="text-zinc-200">{item.title}</strong> (
@@ -1127,7 +1187,7 @@ export function LiquidGlassRatingBar({
               </span>
             </span>
           ) : (
-            <span className="inline-flex flex-wrap items-center gap-1 text-xs text-amber-200/90">
+            <span className="ui-view-fade inline-flex flex-wrap items-center gap-1 text-xs text-amber-200/90">
               <Music2 className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {ageSoundMeta.emoji} {localizedSound.name}
@@ -1150,7 +1210,7 @@ export function LiquidGlassRatingBar({
                   type="button"
                   onClick={() => handleStepItem(-1)}
                   aria-label="Obra anterior"
-                  className="rounded-lg p-2 sm:p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
+                  className="rounded-lg p-2 sm:p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors duration-200 cursor-pointer"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -1180,7 +1240,7 @@ export function LiquidGlassRatingBar({
                   type="button"
                   onClick={() => handleStepItem(1)}
                   aria-label="Siguiente obra"
-                  className="rounded-lg p-2 sm:p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
+                  className="rounded-lg p-2 sm:p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors duration-200 cursor-pointer"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -1194,7 +1254,7 @@ export function LiquidGlassRatingBar({
                 setIsPlayerMode((prev) => !prev);
                 triggerPlay();
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                 isPlayerMode
                   ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                   : "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/15"
@@ -1209,7 +1269,7 @@ export function LiquidGlassRatingBar({
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors duration-200 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
               <span className="truncate">{t.lgPlay}</span>
@@ -1220,12 +1280,12 @@ export function LiquidGlassRatingBar({
               onClick={() => {
                 const next = !soundEnabled;
                 setSoundEnabled(next);
-                if (next) {
+                if (next && !playback.isPlayingMelody) {
                   triggerPlay();
                 }
               }}
               aria-label={soundEnabled ? t.lgMute : t.lgSound}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors duration-200 cursor-pointer ${
                 soundEnabled
                   ? "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
                   : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
@@ -1249,7 +1309,10 @@ export function LiquidGlassRatingBar({
 
       {/* Selector de canales RTVE / Atresmedia */}
       {(isRtveLook || isAtresLook) && (
-        <div className="relative z-10 mb-2.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/70 px-3 py-2">
+        <div
+          key={barLook}
+          className="ui-view-fade relative z-10 mb-2.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/70 px-3 py-2"
+        >
           <span className="mr-1 text-[11px] font-semibold text-zinc-400">
             {isAtresLook ? t.lgAtresmediaChannelLabel : t.lgRtveChannelLabel}
           </span>
@@ -1277,7 +1340,7 @@ export function LiquidGlassRatingBar({
                       }
                     : undefined
                 }
-                className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors duration-200 cursor-pointer ${
                   selected
                     ? "text-white shadow-sm"
                     : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"
@@ -1307,7 +1370,7 @@ export function LiquidGlassRatingBar({
 
       {/* Barra estándar o Vista simulada TV / Streaming */}
       {isPlayerMode ? (
-        <div className="mt-2 space-y-2.5">
+        <div className="ui-view-fade mt-2 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex rounded-xl border border-white/10 bg-zinc-950/85 p-0.5 text-[11px]">
               {(
@@ -1323,7 +1386,7 @@ export function LiquidGlassRatingBar({
                     setViewerPreset(preset.id);
                     triggerPlay();
                   }}
-                  className={`rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                  className={`rounded-lg px-2.5 py-1 font-medium transition-colors duration-200 cursor-pointer ${
                     viewerPreset === preset.id
                       ? "bg-white/15 text-white shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
@@ -1339,7 +1402,7 @@ export function LiquidGlassRatingBar({
           </div>
 
           <div
-            className={`relative aspect-video max-h-105 w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl ${
+            className={`relative aspect-video max-h-105 w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl transition-colors duration-500 ${
               viewerPreset === "streaming"
                 ? "bg-linear-to-br from-[#10131e] via-[#0a0d15] to-[#06070c]"
                 : "bg-linear-to-br from-[#0e1522] via-[#090d16] to-[#06080e]"
@@ -1378,7 +1441,7 @@ export function LiquidGlassRatingBar({
                   }
                   className="rtve-mosca-svg h-6 w-auto max-w-20 object-contain opacity-95 sm:h-7"
                 />
-                {(playback.exiting || playback.gone) && (
+                {playback.docked && (
                   <div
                     title={ratingStyle.numberText}
                     style={badgeStyleVars}
@@ -1388,7 +1451,7 @@ export function LiquidGlassRatingBar({
                         : isAtresLook
                           ? "bar-badge-atres rounded-sm"
                           : "bar-badge-liquid rounded-full"
-                    } bar-anim-pop mb-0.5 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center font-quicksand font-bold leading-none ${
+                    } bar-anim-dock mb-0.5 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center font-quicksand font-bold leading-none ${
                       ratingStyle.numberText.length >= 3
                         ? "text-[6px] sm:text-[7px]"
                         : "text-[8px] sm:text-[9px]"
@@ -1411,7 +1474,7 @@ export function LiquidGlassRatingBar({
               <h3 className="mt-1 text-lg font-semibold tracking-tight text-white/85 sm:text-2xl">
                 {activeMode === "custom" ? t.lgCustom : item.title}
               </h3>
-              <p className="mt-1.5 text-[11px] text-zinc-400/85">
+              <p className="mt-1.5 text-[11px] text-zinc-400/85 transition-opacity duration-300">
                 {playback.gone
                   ? viewerPreset === "tv"
                     ? t.lgStatusDocked
@@ -1457,7 +1520,7 @@ export function LiquidGlassRatingBar({
                   <button
                     type="button"
                     onClick={handleReplay}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/8 px-2.5 py-1 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/8 px-2.5 py-1 text-zinc-200 hover:bg-white/15 transition-colors duration-200 cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" />
                     {t.lgReplay}
@@ -1465,7 +1528,7 @@ export function LiquidGlassRatingBar({
                   <button
                     type="button"
                     onClick={() => setIsPlayerMode(false)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-zinc-900/70 px-2.5 py-1 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-zinc-900/70 px-2.5 py-1 text-zinc-300 hover:text-white transition-colors duration-200 cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                     {t.lgClose}
@@ -1481,7 +1544,7 @@ export function LiquidGlassRatingBar({
 
       {/* Controles del Modo Personalizado */}
       {barMode === "custom" && (
-        <div className="relative z-10 mt-4 space-y-4 rounded-2xl border border-white/10 bg-zinc-950/65 p-4">
+        <div className="ui-view-fade relative z-10 mt-4 space-y-4 rounded-2xl border border-white/10 bg-zinc-950/65 p-4">
           <div>
             <p className="mb-2.5 text-xs font-medium text-zinc-400">
               {t.lgPickAgeCircle}
@@ -1497,7 +1560,7 @@ export function LiquidGlassRatingBar({
                     type="button"
                     onClick={() => handleSelectCustomAge(circle)}
                     title={`${soundText.colorName} · ${soundText.name}`}
-                    className={`flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
+                    className={`flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition-colors duration-200 cursor-pointer ${
                       selected
                         ? "border-white/40 bg-white/15 text-white"
                         : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
@@ -1551,7 +1614,7 @@ export function LiquidGlassRatingBar({
                     setCustomChips([]);
                     triggerPlay();
                   }}
-                  className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
                 >
                   {t.clear}
                 </button>
@@ -1590,7 +1653,7 @@ export function LiquidGlassRatingBar({
                                 : `+${minAge}`
                             }
                             onClick={() => togglePresetCategory(cat.id)}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200 ${
                               !allowed
                                 ? "border-zinc-800/60 bg-zinc-950/40 text-zinc-600 opacity-50 cursor-not-allowed"
                                 : activeChip
@@ -1643,7 +1706,7 @@ export function LiquidGlassRatingBar({
             </select>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 transition-colors duration-200 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               {t.lgAdd}
@@ -1663,7 +1726,7 @@ export function LiquidGlassRatingBar({
                     type="button"
                     onClick={() => removeCustomChip(chip.key)}
                     aria-label={`Quitar ${chip.meaning}`}
-                    className="rounded-full p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                    className="rounded-full p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -1675,4 +1738,4 @@ export function LiquidGlassRatingBar({
       )}
     </section>
   );
-}
+});

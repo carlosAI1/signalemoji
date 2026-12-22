@@ -13,6 +13,14 @@ export interface AgeSoundMeta {
   description: string;
 }
 
+export interface AudioDiagnosticStatus {
+  ok: boolean;
+  contextState: string;
+  loadedFiles: number;
+  decodedBuffers: number;
+  totalFiles: number;
+}
+
 export const AGE_SOUND_META: Record<AgeBracket, AgeSoundMeta> = {
   eri: {
     bracket: "eri",
@@ -127,7 +135,9 @@ const SAMPLE_CATALOG: Record<SampleId, SampleSpec> = {
   ui_collapse: { id: "ui_collapse", url: "/sounds/ui-collapse.mp3", rootMidi: 60 },
 };
 
-/** Bancos principales por franja para elegir siempre la muestra raíz más cercana al tono pedido */
+const ALL_SAMPLE_IDS = Object.keys(SAMPLE_CATALOG) as SampleId[];
+export const TOTAL_SOUND_SAMPLES = ALL_SAMPLE_IDS.length;
+
 const PRIMARY_POOLS: Record<AgeBracket, SampleId[]> = {
   eri: ["eri_c5", "eri_g5"],
   0: ["tp_c4", "tp_g4"],
@@ -138,33 +148,24 @@ const PRIMARY_POOLS: Record<AgeBracket, SampleId[]> = {
   21: ["age21_choir_d3", "age21_choir_a3", "age21_bell_d4"],
 };
 
-/** Frases melódicas (notas MIDI) que progresan musicalmente a medida que entra cada chip */
 const MELODIC_LINES: Record<AgeBracket, number[]> = {
-  // Do mayor pentatónica luminosa (E5 G5 A5 C6 D6 E6 G6 A6)
   eri: [76, 79, 81, 84, 86, 88, 91, 93],
-  // Sol mayor add9 arpegiado en arpa (D4 G4 A4 B4 D5 E5 G5 A5)
   0: [62, 67, 69, 71, 74, 76, 79, 81],
-  // Fa mayor cálida en kalimba (F4 A4 C5 D5 F5 G5 A5 C6)
   7: [65, 69, 72, 74, 77, 79, 81, 84],
-  // Re mayor séptima / lidia en celesta (D5 F#5 A5 B5 C#6 D6 F#6 A6)
   12: [74, 78, 81, 83, 85, 86, 90, 93],
-  // Mi menor novena moderna en vibráfono (E4 F#4 G4 B4 D5 E5 F#5 G5)
   16: [64, 66, 67, 71, 74, 76, 78, 79],
-  // La menor / frigia cinematográfica (A3 C4 E4 F4 A4 B4 C5 E5)
   18: [57, 60, 64, 65, 69, 71, 72, 76],
-  // Re menor oscura / abisal (D3 F3 A3 Bb3 D4 F4 G4 A4)
   21: [50, 53, 57, 58, 62, 65, 67, 69],
 };
 
-/** Acordes finales de resolución (arpegio suave de cadencia) */
 const CADENCE_CHORDS: Record<AgeBracket, number[]> = {
-  eri: [72, 76, 79, 84], // C5 E5 G5 C6
-  0: [67, 71, 74, 81], // G4 B4 D5 A5 (Gadd9)
-  7: [65, 69, 72, 77], // F4 A4 C5 F5
-  12: [74, 78, 81, 85], // D5 F#5 A5 C#6 (Dmaj7)
-  16: [64, 67, 71, 78], // E4 G4 B4 F#5 (Em9)
-  18: [45, 52, 57, 60], // A2 E3 A3 C4 (Am)
-  21: [38, 50, 53, 57], // D2 D3 F3 A3 (Dm grave)
+  eri: [72, 76, 79, 84],
+  0: [67, 71, 74, 81],
+  7: [65, 69, 72, 77],
+  12: [74, 78, 81, 85],
+  16: [64, 67, 71, 78],
+  18: [45, 52, 57, 60],
+  21: [38, 50, 53, 57],
 };
 
 function midiToFreq(midi: number): number {
@@ -172,35 +173,101 @@ function midiToFreq(midi: number): number {
 }
 
 /**
- * Sampler melódico Web Audio API con muestras reales precargadas desde `/sounds/*.mp3`,
- * bus de eco espacial cálido, paneo estéreo progresivo, compresor maestro
- * y síntesis armónica de respaldo instantáneo si un archivo aún se está decodificando.
+ * Sampler melódico Web Audio API con precarga monitorizada, pre-decodificación completa
+ * en la pantalla de bienvenida y ruta rápida síncrona durante las animaciones (0 ms de bloqueo).
  */
 class MelodicSoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private dryBus: GainNode | null = null;
   private reverbSend: GainNode | null = null;
+  private isMuted = false;
   private unlockBound = false;
-  private preloadStarted = false;
+  private preloadPromise: Promise<number> | null = null;
 
   private rawBytes = new Map<SampleId, Promise<ArrayBuffer | null>>();
+  private resolvedBytesCount = 0;
+  private progressListeners = new Set<(loaded: number, total: number) => void>();
+
   private decodedBuffers = new Map<SampleId, AudioBuffer>();
   private decodingPromises = new Map<SampleId, Promise<AudioBuffer | null>>();
 
-  /**
-   * Descarga en segundo plano los 21 archivos MP3 (~366 KB en total) a memoria RAM
-   * nada más cargar la página, sin necesitar todavía un AudioContext activo.
-   */
-  preload() {
-    if (typeof window === "undefined" || this.preloadStarted) return;
-    this.preloadStarted = true;
+  /** Atenúa o recupera el volumen maestro con una transición orgánica sin cortes bruscos */
+  setMutedSmooth(muted: boolean) {
+    this.isMuted = muted;
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.92, now, 0.065);
+  }
 
-    for (const spec of Object.values(SAMPLE_CATALOG)) {
-      const p = fetch(spec.url, { cache: "force-cache" })
-        .then((res) => (res.ok ? res.arrayBuffer() : null))
-        .catch(() => null);
-      this.rawBytes.set(spec.id, p);
+  /** Indica si el AudioContext ya fue desbloqueado por el usuario y está en "running" */
+  isReady(): boolean {
+    return this.ctx?.state === "running";
+  }
+
+  /** Devuelve el estado diagnóstico actual del motor de sonido */
+  getDiagnostics(): AudioDiagnosticStatus {
+    const state = this.ctx?.state ?? "uninitialized";
+    return {
+      ok: state === "running" && this.decodedBuffers.size > 0,
+      contextState: state,
+      loadedFiles: this.resolvedBytesCount,
+      decodedBuffers: this.decodedBuffers.size,
+      totalFiles: TOTAL_SOUND_SAMPLES,
+    };
+  }
+
+  private notifyProgress() {
+    for (const cb of this.progressListeners) {
+      cb(this.resolvedBytesCount, TOTAL_SOUND_SAMPLES);
     }
+  }
+
+  /**
+   * Precarga todos los archivos MP3 en RAM notificando el progreso en tiempo real (0..21).
+   */
+  preloadWithProgress(
+    onProgress?: (loaded: number, total: number) => void
+  ): Promise<number> {
+    if (typeof window === "undefined") return Promise.resolve(0);
+
+    if (onProgress) {
+      this.progressListeners.add(onProgress);
+      onProgress(this.resolvedBytesCount, TOTAL_SOUND_SAMPLES);
+    }
+
+    if (!this.preloadPromise) {
+      const tasks = ALL_SAMPLE_IDS.map((id) => {
+        const spec = SAMPLE_CATALOG[id];
+        const p = fetch(spec.url, { cache: "force-cache" })
+          .then((res) => (res.ok ? res.arrayBuffer() : null))
+          .catch(() => null)
+          .then((buf) => {
+            if (buf) {
+              this.resolvedBytesCount += 1;
+              this.notifyProgress();
+            }
+            return buf;
+          });
+        this.rawBytes.set(id, p);
+        return p;
+      });
+
+      this.preloadPromise = Promise.all(tasks).then(
+        () => this.resolvedBytesCount
+      );
+    }
+
+    return this.preloadPromise.finally(() => {
+      if (onProgress) {
+        this.progressListeners.delete(onProgress);
+      }
+    });
+  }
+
+  preload() {
+    void this.preloadWithProgress();
   }
 
   private ensureContext(): AudioContext | null {
@@ -217,7 +284,6 @@ class MelodicSoundEngine {
       const ctx = new AudioCtx();
       this.ctx = ctx;
 
-      // Compresor suave maestro para acordes ricos sin saturación
       const compressor = ctx.createDynamicsCompressor();
       compressor.threshold.value = -14;
       compressor.knee.value = 18;
@@ -226,34 +292,33 @@ class MelodicSoundEngine {
       compressor.release.value = 0.22;
 
       const masterGain = ctx.createGain();
-      masterGain.gain.value = 0.92;
+      masterGain.gain.value = this.isMuted ? 0.0001 : 0.92;
       compressor.connect(masterGain);
       masterGain.connect(ctx.destination);
+      this.masterGain = masterGain;
 
-      // Bus seco principal
       const dry = ctx.createGain();
-      dry.gain.value = 0.9;
+      dry.gain.value = 0.88;
       dry.connect(compressor);
       this.dryBus = dry;
 
-      // Bus de resonancia / eco cálido tipo sala
       const send = ctx.createGain();
-      send.gain.value = 0.28;
+      send.gain.value = 0.3;
 
       const delayL = ctx.createDelay(1.0);
-      delayL.delayTime.value = 0.165;
+      delayL.delayTime.value = 0.175;
       const delayR = ctx.createDelay(1.0);
-      delayR.delayTime.value = 0.235;
+      delayR.delayTime.value = 0.255;
 
       const toneFilter = ctx.createBiquadFilter();
       toneFilter.type = "lowpass";
-      toneFilter.frequency.value = 2500;
+      toneFilter.frequency.value = 2300;
 
       const feedback = ctx.createGain();
-      feedback.gain.value = 0.26;
+      feedback.gain.value = 0.29;
 
       const wetOut = ctx.createGain();
-      wetOut.gain.value = 0.72;
+      wetOut.gain.value = 0.74;
 
       send.connect(toneFilter);
       toneFilter.connect(delayL);
@@ -265,15 +330,15 @@ class MelodicSoundEngine {
       delayR.connect(wetOut);
       wetOut.connect(compressor);
       this.reverbSend = send;
-
-      // Lanza decodificación anticipada de todos los buffers ya descargados
-      this.decodeAllInBackground(ctx);
     }
 
     return this.ctx;
   }
 
-  private decodeSample(ctx: AudioContext, id: SampleId): Promise<AudioBuffer | null> {
+  private decodeSample(
+    ctx: AudioContext,
+    id: SampleId
+  ): Promise<AudioBuffer | null> {
     const existing = this.decodedBuffers.get(id);
     if (existing) return Promise.resolve(existing);
 
@@ -289,7 +354,6 @@ class MelodicSoundEngine {
     const decodePromise = rawPromise
       .then(async (ab) => {
         if (!ab) return null;
-        // slice(0) evita detached ArrayBuffer si se reintenta
         const decoded = await ctx.decodeAudioData(ab.slice(0));
         this.decodedBuffers.set(id, decoded);
         return decoded;
@@ -300,20 +364,18 @@ class MelodicSoundEngine {
     return decodePromise;
   }
 
-  private decodeAllInBackground(ctx: AudioContext) {
-    for (const id of Object.keys(SAMPLE_CATALOG) as SampleId[]) {
-      void this.decodeSample(ctx, id);
-    }
+  private decodeAll(ctx: AudioContext): Promise<(AudioBuffer | null)[]> {
+    return Promise.all(ALL_SAMPLE_IDS.map((id) => this.decodeSample(ctx, id)));
   }
 
   /**
-   * Desbloquea el AudioContext dentro del gesto del usuario y decodifica las muestras.
+   * Desbloquea el AudioContext dentro de un gesto de usuario y lanza la decodificación.
    */
   unlock(): Promise<boolean> {
     const ctx = this.ensureContext();
     if (!ctx) return Promise.resolve(false);
 
-    this.decodeAllInBackground(ctx);
+    void this.decodeAll(ctx);
 
     try {
       const buffer = ctx.createBuffer(1, 1, 22050);
@@ -335,7 +397,35 @@ class MelodicSoundEngine {
       .catch(() => false);
   }
 
-  /** Precarga los MP3 al montar y mantiene captura de gestos hasta que el audio esté en "running" */
+  /**
+   * Prepara el motor antes de cerrar la pantalla de precarga:
+   * desbloquea el AudioContext y espera a que los 21 AudioBuffers estén decodificados en RAM,
+   * garantizando que las barras animen a máxima velocidad sin decodificar durante la animación.
+   */
+  async prepareForEntry(): Promise<AudioDiagnosticStatus> {
+    const ctx = this.ensureContext();
+    if (!ctx) return this.getDiagnostics();
+
+    await Promise.all([this.unlock(), this.decodeAll(ctx)]);
+    return this.getDiagnostics();
+  }
+
+  /**
+   * Botón «Probar sonido» de la pantalla de precarga:
+   * activa el contexto, decodifica las muestras, reproduce un acorde luminoso de verificación
+   * (Arpa de concierto + Celesta de cristal) y devuelve el diagnóstico real.
+   */
+  async verifyAndPlayTestSound(
+    bracket: AgeBracket = 0
+  ): Promise<AudioDiagnosticStatus> {
+    const status = await this.prepareForEntry();
+    if (status.contextState === "running") {
+      this.playCirclePop(bracket);
+      this.playCompleteChord(bracket);
+    }
+    return this.getDiagnostics();
+  }
+
   bindGlobalUnlock() {
     if (typeof window === "undefined") return;
     this.preload();
@@ -376,7 +466,6 @@ class MelodicSoundEngine {
     return best;
   }
 
-  /** Respaldo armónico cálido solo si un MP3 aún no terminó de decodificarse en el primer milisegundo */
   private playWarmFallback(
     ctx: AudioContext,
     midi: number,
@@ -439,9 +528,6 @@ class MelodicSoundEngine {
     }
   }
 
-  /**
-   * Reproduce una muestra real afinada exactamente a `targetMidi`, con envolvente suave y paneo.
-   */
   private triggerSample(opts: {
     sampleId: SampleId;
     targetMidi?: number;
@@ -465,7 +551,14 @@ class MelodicSoundEngine {
     const playDecoded = (buffer: AudioBuffer | null) => {
       if (ctx.state !== "running") return;
       if (!buffer || !this.dryBus) {
-        this.playWarmFallback(ctx, targetMidi, delaySec, Math.min(0.7, duration), gainValue, pan);
+        this.playWarmFallback(
+          ctx,
+          targetMidi,
+          delaySec,
+          Math.min(0.7, duration),
+          gainValue,
+          pan
+        );
         return;
       }
 
@@ -476,30 +569,34 @@ class MelodicSoundEngine {
       const semitones = targetMidi - spec.rootMidi;
       src.playbackRate.setValueAtTime(Math.pow(2, semitones / 12), start);
 
+      // Envolvente sedosa: ataque orgánico de 18 ms y caída exponencial larga y natural
       const env = ctx.createGain();
-      env.gain.setValueAtTime(0.0001, start);
-      env.gain.linearRampToValueAtTime(gainValue, start + 0.008);
-      env.gain.setValueAtTime(gainValue, start + Math.max(0.05, duration * 0.55));
-      env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      env.gain.setValueAtTime(0.00008, start);
+      env.gain.linearRampToValueAtTime(gainValue, start + 0.018);
+      env.gain.setValueAtTime(
+        gainValue,
+        start + Math.max(0.06, duration * 0.38)
+      );
+      env.gain.exponentialRampToValueAtTime(0.00008, start + duration);
 
       src.connect(env);
       this.routeWithPan(ctx, env, pan, useReverb);
 
       src.start(start);
-      src.stop(start + duration + 0.04);
+      src.stop(start + duration + 0.06);
       src.onended = () => {
         src.disconnect();
         env.disconnect();
       };
     };
 
+    // Ruta ultrarrápida síncrona (0 promesas cuando ya pasó por la pantalla de precarga)
     const cached = this.decodedBuffers.get(opts.sampleId);
     if (ctx.state === "running" && cached) {
       playDecoded(cached);
       return;
     }
 
-    // Si aún está reanudando o decodificando en el primer clic, espera ambos y reproduce al instante
     Promise.all([
       ctx.state === "running"
         ? Promise.resolve()
@@ -532,111 +629,95 @@ class MelodicSoundEngine {
     });
   }
 
-  /**
-   * 1. Motivo melódico de firma al aparecer el distintivo de edad.
-   */
   playCirclePop(ageInput: AgeBracket | number | string) {
     const bracket = normalizeAgeBracket(ageInput);
 
     switch (bracket) {
       case "eri":
-        // Caja musical: floreo dulce de 3 notas (G5 -> C6 -> E6)
-        this.triggerPoolNote("eri", 79, { delaySec: 0, duration: 1.2, gain: 0.48, pan: -0.15 });
-        this.triggerPoolNote("eri", 84, { delaySec: 0.075, duration: 1.3, gain: 0.52, pan: 0.05 });
-        this.triggerPoolNote("eri", 88, { delaySec: 0.155, duration: 1.5, gain: 0.44, pan: 0.2 });
+        this.triggerPoolNote("eri", 79, { delaySec: 0, duration: 1.15, gain: 0.48, pan: -0.15 });
+        this.triggerPoolNote("eri", 84, { delaySec: 0.065, duration: 1.25, gain: 0.52, pan: 0.05 });
+        this.triggerPoolNote("eri", 88, { delaySec: 0.13, duration: 1.4, gain: 0.44, pan: 0.2 });
         break;
-
       case 0:
-        // Arpa de concierto: pequeño glissando luminoso (G4 -> B4 -> D5 -> A5)
         [67, 71, 74, 81].forEach((midi, i) => {
           this.triggerPoolNote(0, midi, {
-            delaySec: i * 0.055,
-            duration: 1.6,
+            delaySec: i * 0.048,
+            duration: 1.5,
             gain: 0.46 - i * 0.03,
             pan: -0.2 + i * 0.13,
           });
         });
         break;
-
       case 7:
-        // Kalimba acústica: doble nota cálida con quinta y sexta (F4 -> C5 -> D5)
-        this.triggerPoolNote(7, 65, { delaySec: 0, duration: 1.15, gain: 0.55, pan: -0.12 });
-        this.triggerPoolNote(7, 72, { delaySec: 0.08, duration: 1.25, gain: 0.5, pan: 0.12 });
-        this.triggerPoolNote(7, 74, { delaySec: 0.165, duration: 1.35, gain: 0.44, pan: 0.2 });
+        this.triggerPoolNote(7, 65, { delaySec: 0, duration: 1.1, gain: 0.55, pan: -0.12 });
+        this.triggerPoolNote(7, 72, { delaySec: 0.068, duration: 1.2, gain: 0.5, pan: 0.12 });
+        this.triggerPoolNote(7, 74, { delaySec: 0.14, duration: 1.3, gain: 0.44, pan: 0.2 });
         break;
-
       case 12:
-        // Celesta de cristal: motivo brillante en cuarta/séptima mayor (D5 -> A5 -> F#5)
-        this.triggerPoolNote(12, 74, { delaySec: 0, duration: 1.35, gain: 0.5, pan: -0.15 });
-        this.triggerPoolNote(12, 81, { delaySec: 0.075, duration: 1.4, gain: 0.48, pan: 0.15 });
-        this.triggerPoolNote(12, 78, { delaySec: 0.16, duration: 1.55, gain: 0.44, pan: 0.05 });
+        this.triggerPoolNote(12, 74, { delaySec: 0, duration: 1.3, gain: 0.5, pan: -0.15 });
+        this.triggerPoolNote(12, 81, { delaySec: 0.065, duration: 1.35, gain: 0.48, pan: 0.15 });
+        this.triggerPoolNote(12, 78, { delaySec: 0.135, duration: 1.45, gain: 0.44, pan: 0.05 });
         break;
-
       case 16:
-        // Tensión moderna: colchón atmosférico E3 + motivo de vibráfono (E4 -> B4 -> F#5)
         this.triggerSample({
           sampleId: "age16_atmos_e3",
           targetMidi: 52,
           delaySec: 0,
-          duration: 1.9,
+          duration: 1.75,
           gain: 0.42,
           pan: 0,
         });
-        this.triggerPoolNote(16, 64, { delaySec: 0.02, duration: 1.35, gain: 0.48, pan: -0.16 });
-        this.triggerPoolNote(16, 71, { delaySec: 0.105, duration: 1.4, gain: 0.46, pan: 0.14 });
+        this.triggerPoolNote(16, 64, { delaySec: 0.015, duration: 1.3, gain: 0.48, pan: -0.16 });
+        this.triggerPoolNote(16, 71, { delaySec: 0.088, duration: 1.35, gain: 0.46, pan: 0.14 });
         break;
-
       case 18:
-        // Sub-grave cine: golpe de timbal sinfónico A2 + violonchelo A2 + campana oscura E4
         this.triggerSample({
           sampleId: "age18_timpani_a2",
           targetMidi: 45,
           delaySec: 0,
-          duration: 1.75,
+          duration: 1.65,
           gain: 0.68,
           pan: 0,
         });
         this.triggerSample({
           sampleId: "age18_cello_a2",
           targetMidi: 45,
-          delaySec: 0.03,
-          duration: 1.65,
+          delaySec: 0.025,
+          duration: 1.55,
           gain: 0.44,
           pan: -0.12,
         });
         this.triggerSample({
           sampleId: "age18_bell_a4",
-          targetMidi: 64, // E4 oscura
-          delaySec: 0.09,
-          duration: 1.7,
+          targetMidi: 64,
+          delaySec: 0.075,
+          duration: 1.6,
           gain: 0.36,
           pan: 0.16,
         });
         break;
-
       case 21:
-        // Eco profundo: contrabajo D2 + coro oscuro en quinta (D3 + A3) + campana grave D4
         this.triggerSample({
           sampleId: "age21_bass_d2",
           targetMidi: 38,
           delaySec: 0,
-          duration: 2.0,
+          duration: 1.85,
           gain: 0.66,
           pan: 0,
         });
         this.triggerSample({
           sampleId: "age21_choir_d3",
           targetMidi: 50,
-          delaySec: 0.04,
-          duration: 1.95,
+          delaySec: 0.035,
+          duration: 1.8,
           gain: 0.46,
           pan: -0.18,
         });
         this.triggerSample({
           sampleId: "age21_bell_d4",
           targetMidi: 62,
-          delaySec: 0.11,
-          duration: 1.85,
+          delaySec: 0.095,
+          duration: 1.75,
           gain: 0.36,
           pan: 0.18,
         });
@@ -644,15 +725,12 @@ class MelodicSoundEngine {
     }
   }
 
-  /**
-   * 2. Despliegue sedoso de la cápsula (efecto cristal CC0 + armónico suave en tono).
-   */
   playGlassExpand(ageInput: AgeBracket | number | string) {
     const bracket = normalizeAgeBracket(ageInput);
     this.triggerSample({
       sampleId: "ui_expand",
       targetMidi: 60,
-      duration: 0.85,
+      duration: 0.75,
       gain: 0.28,
       pan: -0.1,
       reverb: false,
@@ -660,16 +738,13 @@ class MelodicSoundEngine {
 
     const pedalNote = MELODIC_LINES[bracket][0];
     this.triggerPoolNote(bracket, pedalNote, {
-      delaySec: 0.03,
-      duration: 1.1,
-      gain: 0.24,
+      delaySec: 0.025,
+      duration: 1.0,
+      gain: 0.22,
       pan: -0.15,
     });
   }
 
-  /**
-   * 3. Frase melódica progresiva sincronizada con cada chip que entra en la barra.
-   */
   playWarningChime(
     index: number,
     severity: Severity,
@@ -689,25 +764,24 @@ class MelodicSoundEngine {
             ? 0.47
             : 0.41;
 
-    // Paneo espacial suave de izquierda a derecha acompañando la aparición visual del chip
-    const progress = totalChips > 1 ? Math.min(1, index / (totalChips - 1)) : 0.5;
+    const progress =
+      totalChips > 1 ? Math.min(1, index / (totalChips - 1)) : 0.5;
     const pan = -0.28 + progress * 0.56;
 
     this.triggerPoolNote(bracket, midi, {
-      duration: 1.35,
+      duration: 1.25,
       gain: severityDynamics,
       pan,
     });
 
-    // Si la advertencia es intensa o extrema, añade una octava / quinta armónica sutil de refuerzo
     if (severity === "extremo" || severity === "intenso") {
       if (bracket === 18) {
         this.triggerSample({
           sampleId: "age18_timpani_a2",
           targetMidi: 45,
           delaySec: 0.01,
-          duration: 1.1,
-          gain: severity === "extremo" ? 0.34 : 0.22,
+          duration: 1.0,
+          gain: severity === "extremo" ? 0.32 : 0.2,
           pan: 0,
         });
       } else if (bracket === 21) {
@@ -715,8 +789,8 @@ class MelodicSoundEngine {
           sampleId: "age21_bass_d2",
           targetMidi: 38,
           delaySec: 0.01,
-          duration: 1.25,
-          gain: severity === "extremo" ? 0.36 : 0.24,
+          duration: 1.15,
+          gain: severity === "extremo" ? 0.34 : 0.22,
           pan: 0,
         });
       } else if (bracket === 16) {
@@ -724,25 +798,21 @@ class MelodicSoundEngine {
           sampleId: "age16_atmos_e3",
           targetMidi: 52,
           delaySec: 0.01,
-          duration: 1.2,
-          gain: 0.24,
+          duration: 1.1,
+          gain: 0.22,
           pan: 0,
         });
       } else {
-        // Armónico de octava cristalina en edades suaves/medias
         this.triggerPoolNote(bracket, midi + 12, {
-          delaySec: 0.035,
-          duration: 1.05,
-          gain: 0.2,
+          delaySec: 0.03,
+          duration: 0.95,
+          gain: 0.19,
           pan: -pan * 0.5,
         });
       }
     }
   }
 
-  /**
-   * 4. Cadencia armónica final: acorde arpegiado de resolución al completarse la barra.
-   */
   playCompleteChord(ageInput: AgeBracket | number | string) {
     const bracket = normalizeAgeBracket(ageInput);
     const chord = CADENCE_CHORDS[bracket];
@@ -750,23 +820,20 @@ class MelodicSoundEngine {
     chord.forEach((midi, idx) => {
       const pan = -0.24 + (idx / Math.max(1, chord.length - 1)) * 0.48;
       this.triggerPoolNote(bracket, midi, {
-        delaySec: idx * 0.048,
-        duration: 1.85,
+        delaySec: idx * 0.04,
+        duration: 1.75,
         gain: 0.34 - idx * 0.02,
         pan,
       });
     });
   }
 
-  /**
-   * 5. Susurro cristalino al plegarse las etiquetas o disolverse la barra en modo TV / Streaming.
-   */
   playGlassExit() {
     this.triggerSample({
       sampleId: "ui_collapse",
       targetMidi: 60,
-      duration: 0.9,
-      gain: 0.3,
+      duration: 0.85,
+      gain: 0.28,
       pan: 0.1,
       reverb: true,
     });

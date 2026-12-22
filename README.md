@@ -1,6 +1,6 @@
 # SeñalEmoji / EmojiSignal / SignalÉmoji / SegnaleEmoji 🎬📺📖💥🎌
 
-Aplicación web en **Next.js 16 (App Router + Turbopack)** para agrupar, explorar y filtrar advertencias de contenido de **cine, series, novelas, cómics y mangas/manhwas** mediante **emojis descentralizados por bloques**, niveles de intensidad, **5 idiomas**, persistencia local en `localStorage` y una barra animada con **3 diseños intercambiables** (**Liquid Glass**, **Línea RTVE** y **Línea Atresmedia**) y sonidos sintetizados por edad.
+Aplicación web en **Next.js 16 (App Router + Webpack)** para agrupar, explorar y filtrar advertencias de contenido de **cine, series, novelas, cómics y mangas/manhwas** mediante **emojis descentralizados por bloques**, niveles de intensidad, **5 idiomas**, persistencia local en `localStorage` y una barra animada con **3 diseños intercambiables** (**Liquid Glass**, **Línea RTVE** y **Línea Atresmedia**) y sonidos sintetizados por edad.
 
 ## ✨ Funcionalidades principales
 
@@ -48,7 +48,7 @@ Aplicación web en **Next.js 16 (App Router + Turbopack)** para agrupar, explora
 
 ## 🛠️ Tecnologías
 
-- [Next.js 16](https://nextjs.org/) (App Router + Turbopack)
+- [Next.js 16](https://nextjs.org/) (App Router + Webpack)
 - [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [Lucide React](https://lucide.dev/)
@@ -105,7 +105,7 @@ Requisitos: **Node.js 20+** y **npm**.
 # 1. Instalar dependencias
 npm install
 
-# 2. Iniciar servidor de desarrollo con Turbopack
+# 2. Iniciar servidor de desarrollo (Webpack)
 npm run dev
 ```
 

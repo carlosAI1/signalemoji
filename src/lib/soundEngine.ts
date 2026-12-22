@@ -18,6 +18,7 @@ export interface AudioDiagnosticStatus {
   contextState: string;
   loadedFiles: number;
   decodedBuffers: number;
+  failedFiles: number;
   totalFiles: number;
 }
 
@@ -172,6 +173,19 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+async function runInBatches<T, R>(
+  items: readonly T[],
+  batchSize: number,
+  task: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = [];
+  for (let index = 0; index < items.length; index += batchSize) {
+    const batch = items.slice(index, index + batchSize);
+    results.push(...(await Promise.all(batch.map(task))));
+  }
+  return results;
+}
+
 /**
  * Sampler melódico Web Audio API con precarga monitorizada, pre-decodificación completa
  * en la pantalla de bienvenida y ruta rápida síncrona durante las animaciones (0 ms de bloqueo).
@@ -184,13 +198,16 @@ class MelodicSoundEngine {
   private isMuted = false;
   private unlockBound = false;
   private preloadPromise: Promise<number> | null = null;
+  private contextUnavailable = false;
 
   private rawBytes = new Map<SampleId, Promise<ArrayBuffer | null>>();
-  private resolvedBytesCount = 0;
+  private loadedSamples = new Set<SampleId>();
+  private failedLoads = new Set<SampleId>();
   private progressListeners = new Set<(loaded: number, total: number) => void>();
 
   private decodedBuffers = new Map<SampleId, AudioBuffer>();
   private decodingPromises = new Map<SampleId, Promise<AudioBuffer | null>>();
+  private failedDecodes = new Set<SampleId>();
 
   /** Atenúa o recupera el volumen maestro con una transición orgánica sin cortes bruscos */
   setMutedSmooth(muted: boolean) {
@@ -208,20 +225,68 @@ class MelodicSoundEngine {
 
   /** Devuelve el estado diagnóstico actual del motor de sonido */
   getDiagnostics(): AudioDiagnosticStatus {
-    const state = this.ctx?.state ?? "uninitialized";
+    const state =
+      this.ctx?.state ?? (this.contextUnavailable ? "unavailable" : "uninitialized");
+    const failedFiles = new Set([...this.failedLoads, ...this.failedDecodes]).size;
     return {
-      ok: state === "running" && this.decodedBuffers.size > 0,
+      ok:
+        state === "running" &&
+        this.decodedBuffers.size === TOTAL_SOUND_SAMPLES &&
+        failedFiles === 0,
       contextState: state,
-      loadedFiles: this.resolvedBytesCount,
+      loadedFiles: this.loadedSamples.size,
       decodedBuffers: this.decodedBuffers.size,
+      failedFiles,
       totalFiles: TOTAL_SOUND_SAMPLES,
     };
   }
 
   private notifyProgress() {
     for (const cb of this.progressListeners) {
-      cb(this.resolvedBytesCount, TOTAL_SOUND_SAMPLES);
+      cb(this.loadedSamples.size, TOTAL_SOUND_SAMPLES);
     }
+  }
+
+  private loadSampleBytes(id: SampleId): Promise<ArrayBuffer | null> {
+    const cached = this.rawBytes.get(id);
+    if (cached) return cached;
+
+    const spec = SAMPLE_CATALOG[id];
+    const request = (async () => {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const response = await fetch(spec.url, { cache: "force-cache" });
+          if (!response.ok) {
+            throw new Error(`Audio sample request failed: ${response.status}`);
+          }
+
+          const bytes = await response.arrayBuffer();
+          this.failedLoads.delete(id);
+          if (!this.loadedSamples.has(id)) {
+            this.loadedSamples.add(id);
+            this.notifyProgress();
+          }
+          return bytes;
+        } catch {
+          if (attempt === 2) {
+            this.failedLoads.add(id);
+            return null;
+          }
+          await new Promise((resolve) =>
+            window.setTimeout(resolve, 200 * (attempt + 1))
+          );
+        }
+      }
+      return null;
+    })();
+
+    this.rawBytes.set(id, request);
+    void request.then((bytes) => {
+      if (!bytes && this.rawBytes.get(id) === request) {
+        this.rawBytes.delete(id);
+      }
+    });
+    return request;
   }
 
   /**
@@ -234,29 +299,19 @@ class MelodicSoundEngine {
 
     if (onProgress) {
       this.progressListeners.add(onProgress);
-      onProgress(this.resolvedBytesCount, TOTAL_SOUND_SAMPLES);
+      onProgress(this.loadedSamples.size, TOTAL_SOUND_SAMPLES);
     }
 
     if (!this.preloadPromise) {
-      const tasks = ALL_SAMPLE_IDS.map((id) => {
-        const spec = SAMPLE_CATALOG[id];
-        const p = fetch(spec.url, { cache: "force-cache" })
-          .then((res) => (res.ok ? res.arrayBuffer() : null))
-          .catch(() => null)
-          .then((buf) => {
-            if (buf) {
-              this.resolvedBytesCount += 1;
-              this.notifyProgress();
-            }
-            return buf;
-          });
-        this.rawBytes.set(id, p);
-        return p;
+      const pending = runInBatches(
+        ALL_SAMPLE_IDS,
+        4,
+        (id) => this.loadSampleBytes(id)
+      ).then(() => this.loadedSamples.size);
+      this.preloadPromise = pending;
+      void pending.then(() => {
+        if (this.preloadPromise === pending) this.preloadPromise = null;
       });
-
-      this.preloadPromise = Promise.all(tasks).then(
-        () => this.resolvedBytesCount
-      );
     }
 
     return this.preloadPromise.finally(() => {
@@ -281,7 +336,14 @@ class MelodicSoundEngine {
           .webkitAudioContext;
       if (!AudioCtx) return null;
 
-      const ctx = new AudioCtx();
+      let ctx: AudioContext;
+      try {
+        ctx = new AudioCtx();
+      } catch {
+        this.contextUnavailable = true;
+        return null;
+      }
+      this.contextUnavailable = false;
       this.ctx = ctx;
 
       const compressor = ctx.createDynamicsCompressor();
@@ -345,27 +407,35 @@ class MelodicSoundEngine {
     const inflight = this.decodingPromises.get(id);
     if (inflight) return inflight;
 
-    const rawPromise =
-      this.rawBytes.get(id) ??
-      fetch(SAMPLE_CATALOG[id].url)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null);
+    const rawPromise = this.loadSampleBytes(id);
 
     const decodePromise = rawPromise
       .then(async (ab) => {
         if (!ab) return null;
-        const decoded = await ctx.decodeAudioData(ab.slice(0));
-        this.decodedBuffers.set(id, decoded);
-        return decoded;
+        try {
+          const decoded = await ctx.decodeAudioData(ab.slice(0));
+          this.failedDecodes.delete(id);
+          this.decodedBuffers.set(id, decoded);
+          return decoded;
+        } catch {
+          this.failedDecodes.add(id);
+          return null;
+        }
       })
-      .catch(() => null);
+      .finally(() => {
+        if (this.decodingPromises.get(id) === decodePromise) {
+          this.decodingPromises.delete(id);
+        }
+      });
 
     this.decodingPromises.set(id, decodePromise);
     return decodePromise;
   }
 
   private decodeAll(ctx: AudioContext): Promise<(AudioBuffer | null)[]> {
-    return Promise.all(ALL_SAMPLE_IDS.map((id) => this.decodeSample(ctx, id)));
+    return runInBatches(ALL_SAMPLE_IDS, 4, (id) =>
+      this.decodeSample(ctx, id)
+    );
   }
 
   /**
@@ -374,8 +444,6 @@ class MelodicSoundEngine {
   unlock(): Promise<boolean> {
     const ctx = this.ensureContext();
     if (!ctx) return Promise.resolve(false);
-
-    void this.decodeAll(ctx);
 
     try {
       const buffer = ctx.createBuffer(1, 1, 22050);

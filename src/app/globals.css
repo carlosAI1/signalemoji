@@ -1,0 +1,660 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0b0d12;
+  color: #f4f4f5;
+  overflow-x: clip;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.11), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(168, 85, 247, 0.08), transparent);
+}
+
+@media (min-width: 1024px) {
+  body {
+    background-attachment: fixed;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0d12;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* ================= LIQUID GLASS & SINGLE-LINE RATING ANIMATIONS ================= */
+
+.liquid-glass-capsule {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 38%,
+    rgba(190, 220, 255, 0.06) 72%,
+    rgba(255, 255, 255, 0.11) 100%
+  );
+  backdrop-filter: blur(34px) saturate(215%) brightness(1.06);
+  -webkit-backdrop-filter: blur(34px) saturate(215%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 2px rgba(147, 197, 253, 0.16),
+    inset 0 0 28px rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 20px 50px -14px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.32);
+}
+
+.liquid-glass-capsule::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.05) 34%,
+    transparent 55%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+.liquid-glass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid-glass-sheen::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -45%;
+  width: 42%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  transform: rotate(20deg);
+  animation: lg-sheen-sweep 4.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.font-quicksand {
+  font-family:
+    "Quicksand",
+    ui-rounded,
+    "SF Pro Rounded",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+
+.liquid-glass-circle {
+  position: relative;
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(255, 255, 255, 0.08) 30%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 50% 62%,
+      var(--circle-tint, rgba(239, 68, 68, 0.88)) 0%,
+      var(--circle-deep, rgba(153, 27, 27, 0.92)) 100%
+    );
+  backdrop-filter: blur(14px) saturate(220%);
+  -webkit-backdrop-filter: blur(14px) saturate(220%);
+  border: 1.5px solid var(--circle-neon, rgba(252, 165, 165, 0.96));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.28),
+    0 2px 8px -2px rgba(0, 0, 0, 0.5),
+    0 0 5px -1px var(--circle-glow, rgba(239, 68, 68, 0.45));
+}
+
+.liquid-glass-circle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 18%;
+  width: 64%;
+  height: 36%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.lg-neon-number {
+  color: #ffffff;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 0 6px var(--circle-glow, rgba(239, 68, 68, 0.55));
+}
+
+.liquid-glass-chip {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.liquid-glass-chip-leve {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 185, 129, 0.28) 0%,
+    rgba(16, 185, 129, 0.1) 100%
+  );
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(16, 185, 129, 0.18);
+  color: #ecfdf5;
+}
+
+.liquid-glass-chip-moderado {
+  background: linear-gradient(
+    145deg,
+    rgba(250, 204, 21, 0.28) 0%,
+    rgba(234, 179, 8, 0.1) 100%
+  );
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(253, 224, 71, 0.5);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(234, 179, 8, 0.18);
+  color: #fefce8;
+}
+
+.liquid-glass-chip-intenso {
+  background: linear-gradient(
+    145deg,
+    rgba(249, 115, 22, 0.32) 0%,
+    rgba(234, 88, 12, 0.12) 100%
+  );
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(251, 146, 60, 0.56);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(234, 88, 12, 0.2);
+  color: #fff7ed;
+}
+
+.liquid-glass-chip-extremo {
+  background: linear-gradient(
+    145deg,
+    rgba(239, 68, 68, 0.36) 0%,
+    rgba(185, 28, 28, 0.16) 100%
+  );
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(248, 113, 113, 0.64);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(239, 68, 68, 0.22);
+  color: #fef2f2;
+}
+
+@keyframes lg-circle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes lg-capsule-expand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.92);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes lg-warning-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.96);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes lg-sheen-sweep {
+  0% {
+    left: -50%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    left: 135%;
+    opacity: 0;
+  }
+}
+
+@keyframes lg-orb-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(10px, -4px) scale(1.04);
+  }
+}
+
+.animate-lg-circle {
+  animation: lg-circle-pop 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lg-capsule {
+  transform-origin: left center;
+  animation: lg-capsule-expand 880ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lg-warning {
+  animation: lg-warning-enter 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lg-orb {
+  animation: lg-orb-float 8s ease-in-out infinite;
+}
+
+@keyframes lg-bar-dissolve {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+    filter: blur(10px);
+  }
+}
+
+.animate-lg-dissolve {
+  will-change: transform, opacity, filter;
+  animation: lg-bar-dissolve 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lg-cinema-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-lg-cinema-progress {
+  transform-origin: left center;
+  animation: lg-cinema-progress 14s linear forwards;
+}
+
+/* Subtler, ultra-compact broadcast-safe refinement when previewed in TV / Streaming */
+.tv-broadcast-bar .liquid-glass-capsule {
+  padding: 5px 8px;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 27, 40, 0.58) 0%,
+    rgba(12, 16, 25, 0.42) 55%,
+    rgba(180, 215, 255, 0.08) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 1px rgba(147, 197, 253, 0.12),
+    0 10px 24px -10px rgba(0, 0, 0, 0.7);
+}
+
+.tv-broadcast-bar .liquid-glass-circle {
+  box-shadow:
+    0 0 8px -1px var(--circle-glow, rgba(239, 68, 68, 0.42)),
+    inset 0 0 10px -2px var(--circle-glow, rgba(239, 68, 68, 0.4)),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5);
+}
+
+.tv-broadcast-bar .liquid-glass-chip-leve,
+.tv-broadcast-bar .liquid-glass-chip-moderado,
+.tv-broadcast-bar .liquid-glass-chip-intenso,
+.tv-broadcast-bar .liquid-glass-chip-extremo {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+@keyframes lg-dock-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateX(6px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+    filter: blur(0px);
+  }
+}
+
+.animate-lg-dock-in {
+  animation: lg-dock-in 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mobile performance optimizations: lighter blur & off-screen paint skipping */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 340px;
+}
+
+/*
+ * Expansión segura de etiquetas en los chips de la barra Liquid Glass:
+ * - En pantallas táctiles (móvil/tablet) se controla mediante toque (clase .is-expanded),
+ *   evitando el clásico error de :hover "pegado".
+ * - En dispositivos con ratón real (@media hover: hover y pointer: fine) también se
+ *   despliega suavemente al pasar el cursor.
+ */
+.lg-chip-collapsed {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  gap: 0;
+}
+
+.lg-chip-collapsed .lg-chip-label {
+  max-width: 0;
+  opacity: 0;
+}
+
+.lg-chip-expanded {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  gap: 0.375rem;
+}
+
+.lg-chip-expanded .lg-chip-label {
+  max-width: 10rem;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-chip-collapsed:hover {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    gap: 0.375rem;
+  }
+
+  .lg-chip-collapsed:hover .lg-chip-label {
+    max-width: 10rem;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .liquid-glass-capsule {
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+
+  .liquid-glass-circle {
+    backdrop-filter: blur(8px) saturate(160%);
+    -webkit-backdrop-filter: blur(8px) saturate(160%);
+  }
+
+  .liquid-glass-chip-leve,
+  .liquid-glass-chip-moderado,
+  .liquid-glass-chip-intenso,
+  .liquid-glass-chip-extremo {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .animate-lg-orb {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ================= LOOK LÍNEA GRÁFICA RTVE 2026 (TONALIDADES SÓLIDAS SIN DIFUMINADOS) ================= */
+
+.rtve-bar-capsule {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--rtve-dark, #062052);
+  border: 2px solid var(--rtve-primary, #006eff);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.72);
+}
+
+/* Bandas tonales nítidas del mismo color del canal (sin blur ni degradados suaves) */
+.rtve-tonal-bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      105deg,
+      var(--rtve-primary, #006eff) 0%,
+      var(--rtve-primary, #006eff) 14%,
+      var(--rtve-surface, #0b357e) 14%,
+      var(--rtve-surface, #0b357e) 42%,
+      var(--rtve-dark, #062052) 42%,
+      var(--rtve-dark, #062052) 100%
+    );
+}
+
+.rtve-bar-capsule::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background-color: var(--rtve-light, #5ac8fa);
+  pointer-events: none;
+}
+
+.rtve-age-badge {
+  position: relative;
+  background-color: var(--circle-tint, #ef4444);
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Chips sólidos de alto contraste con barra/borde de intensidad nítido */
+.rtve-chip {
+  background-color: var(--rtve-surface, #0b357e);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.rtve-chip-leve {
+  background-color: #064e3b;
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.rtve-chip-moderado {
+  background-color: #713f12;
+  border-color: #facc15;
+  color: #fefce8;
+}
+
+.rtve-chip-intenso {
+  background-color: #7c2d12;
+  border-color: #fb923c;
+  color: #fff7ed;
+}
+
+.rtve-chip-extremo {
+  background-color: #7f1d1d;
+  border-color: #f87171;
+  color: #fef2f2;
+}
+
+.rtve-mosca-svg {
+  filter: brightness(0) invert(1) drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.72));
+}
+
+/* ================= LOOK LÍNEA GRÁFICA ATRESMEDIA (SIN DIFUMINADOS) ================= */
+
+.atres-bar-capsule {
+  position: relative;
+  overflow: hidden;
+  background-color: #0e1017;
+  border: 2px solid var(--atres-primary, #ff6b00);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.78);
+}
+
+/* Corte diagonal geométrico característico de Atresmedia con 3 tonalidades sólidas */
+.atres-geo-bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    120deg,
+    var(--atres-primary, #ff6b00) 0%,
+    var(--atres-primary, #ff6b00) 9%,
+    var(--atres-mid, #b84900) 9%,
+    var(--atres-mid, #b84900) 15%,
+    var(--atres-dark, #381702) 15%,
+    var(--atres-dark, #381702) 32%,
+    #0e1017 32%,
+    #0e1017 100%
+  );
+}
+
+.atres-bar-capsule::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background-color: var(--atres-light, #ffa64d);
+  pointer-events: none;
+}
+
+.atres-age-badge {
+  position: relative;
+  background-color: var(--circle-tint, #ef4444);
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Chips Atresmedia: base grafito sólida + banda lateral de intensidad nítida */
+.atres-chip {
+  background-color: #181c26;
+  color: #f8fafc;
+  border: 1.5px solid #2e3445;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.atres-chip-leve {
+  border-left: 4px solid #10b981;
+  border-color: #10b981;
+  background-color: #092b22;
+  color: #d1fae5;
+}
+
+.atres-chip-moderado {
+  border-left: 4px solid #facc15;
+  border-color: #facc15;
+  background-color: #362706;
+  color: #fef9c3;
+}
+
+.atres-chip-intenso {
+  border-left: 4px solid #f97316;
+  border-color: #f97316;
+  background-color: #3b1806;
+  color: #ffedd5;
+}
+
+.atres-chip-extremo {
+  border-left: 4px solid #ef4444;
+  border-color: #ef4444;
+  background-color: #3d0b0b;
+  color: #fee2e2;
+}
+
+/* ================= ACCESIBILIDAD: MOVIMIENTO REDUCIDO Y FOCO VISIBLE ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

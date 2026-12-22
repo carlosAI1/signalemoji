@@ -50,7 +50,7 @@ const SPLASH_COPY: Record<
     statusIdle:
       "Pulsa «Probar sonido» o cualquiera de las edades para verificar tus altavoces",
     statusVerified:
-      "Sonido verificado · Web Audio API activo y 21 buffers en RAM",
+      "Sonido verificado · Web Audio API activo",
     statusBlocked:
       "El navegador mantiene el audio suspendido · Revisa el volumen o permisos",
     statusSamplesFailed:
@@ -72,7 +72,7 @@ const SPLASH_COPY: Record<
     statusIdle:
       "Click “Test sound” or any age badge below to verify your speakers",
     statusVerified:
-      "Audio verified · Web Audio API running with 21 buffers in RAM",
+      "Audio verified · Web Audio API running",
     statusBlocked: "Browser kept audio suspended · Check tab mute or volume",
     statusSamplesFailed:
       "Some samples are unavailable · Synthesized backup tones will be used",
@@ -92,7 +92,7 @@ const SPLASH_COPY: Record<
     readySamples: "Banque acoustique préchargée en mémoire",
     statusIdle:
       "Cliquez sur « Tester le son » ou un âge pour vérifier l’audio",
-    statusVerified: "Audio vérifié · Web Audio API actif (21 tampons en RAM)",
+    statusVerified: "Audio vérifié · Web Audio API actif",
     statusBlocked: "Audio suspendu par le navigateur · Vérifiez le volume",
     statusSamplesFailed:
       "Certains échantillons sont indisponibles · Des sons synthétisés seront utilisés",
@@ -111,7 +111,7 @@ const SPLASH_COPY: Record<
     loadingSamples: "Echte Instrumenten-Samples werden geladen...",
     readySamples: "Akustik-Bank im Speicher vorgeladen",
     statusIdle: "Klicke auf „Ton testen“ oder eine Altersstufe zur Überprüfung",
-    statusVerified: "Audio bestätigt · Web Audio API aktiv (21 Puffer im RAM)",
+    statusVerified: "Audio bestätigt · Web Audio API aktiv",
     statusBlocked: "Audio vom Browser blockiert · Lautstärke prüfen",
     statusSamplesFailed:
       "Einige Samples sind nicht verfügbar · Synthetische Ersatztöne werden verwendet",
@@ -131,7 +131,7 @@ const SPLASH_COPY: Record<
     readySamples: "Banco acustico precaricato in memoria",
     statusIdle:
       "Premi «Prova audio» o una fascia d’età per verificare l’audio",
-    statusVerified: "Audio verificato · Web Audio API attivo (21 buffer in RAM)",
+    statusVerified: "Audio verificato · Web Audio API attivo",
     statusBlocked: "Audio sospeso dal browser · Controlla il volume",
     statusSamplesFailed:
       "Alcuni campioni non sono disponibili · Verranno usati toni sintetizzati",
@@ -159,7 +159,6 @@ const PREVIEW_BADGES: Array<{
   { bracket: 12, label: "12", bg: "#a16207", border: "#fef08a" },
   { bracket: 16, label: "16", bg: "#c2410c", border: "#fdba74" },
   { bracket: 18, label: "18", bg: "#991b1b", border: "#fda4af" },
-  { bracket: 21, label: "21", bg: "#6b21a8", border: "#d8b4fe" },
 ];
 
 export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
@@ -301,7 +300,7 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
           </div>
         </div>
 
-        {/* Barra de progreso fluida de las 21 muestras MP3 */}
+        {/* Barra de progreso fluida de las muestras MP3 */}
         <div className="mt-5 rounded-2xl border border-zinc-800/90 bg-zinc-950/75 p-4">
           <div className="mb-2 flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-zinc-200">

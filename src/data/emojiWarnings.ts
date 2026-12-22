@@ -747,11 +747,10 @@ export const AGE_RATING_RULES: Record<AgeBracket, AgeRatingRule> = {
   12: { maxSeverity: "moderado", allowedCategories: CATS_12 },
   16: { maxSeverity: "intenso", allowedCategories: CATS_16 },
   18: { maxSeverity: "extremo", allowedCategories: CATS_ALL },
-  21: { maxSeverity: "extremo", allowedCategories: CATS_ALL },
 };
 
 export function getMinAgeForCategory(categoryId: EmojiGroupId): AgeBracket {
-  const brackets: AgeBracket[] = ["eri", 0, 7, 12, 16, 18, 21];
+  const brackets: AgeBracket[] = ["eri", 0, 7, 12, 16, 18];
   for (const b of brackets) {
     if (AGE_RATING_RULES[b].allowedCategories.includes(categoryId)) {
       return b;

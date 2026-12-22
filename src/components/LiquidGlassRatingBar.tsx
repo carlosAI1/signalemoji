@@ -424,9 +424,9 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
       userInteractedRef.current || soundEngine.isReady() || variant === "compact";
     const ageNum = ratingStyle.numericValue;
     const chipStepMs = 175;
-    const softLeadOut = hasVisibleBarRef.current ? 200 : 0;
+    const softLeadOut = hasVisibleBarRef.current ? 130 : 0;
 
-    // Si ya había una barra en pantalla, se desvanece suavemente durante 200 ms antes de brotar la nueva
+    // Si ya había una barra en pantalla, se desvanece suavemente durante 130 ms antes de brotar la nueva
     if (softLeadOut > 0) {
       timersRef.current.push(
         window.setTimeout(() => {
@@ -546,10 +546,10 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
         );
       }
 
-      // Compás 6 (TV / Streaming): Disolución larga de 1.38 s con relevo cruzado a la mosca
+      // Compás 6 (TV / Streaming): Disolución rápida y suave de 520 ms con relevo cruzado a la mosca
       if (isPlayerMode) {
         const exitStart =
-          cadenceDelay + (displayChips.length > 0 ? 3500 : 2200);
+          cadenceDelay + (displayChips.length > 0 ? 2800 : 1800);
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, exiting: true }));
@@ -562,12 +562,12 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, docked: true }));
-          }, exitStart + 520)
+          }, exitStart + 220)
         );
         timersRef.current.push(
           window.setTimeout(() => {
             setPlayback((prev) => ({ ...prev, gone: true }));
-          }, exitStart + 1400)
+          }, exitStart + 540)
         );
       }
     }

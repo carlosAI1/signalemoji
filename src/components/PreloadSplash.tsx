@@ -185,13 +185,13 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
     timersRef.current.push(
       window.setTimeout(() => {
         onStartBar({ soundEnabled });
-      }, 220)
+      }, 100)
     );
-    // Desmonta el velo solo cuando la opacidad ya llegó suavemente a 0
+    // Desmonta el velo cuando la opacidad ya llegó suavemente a 0
     timersRef.current.push(
       window.setTimeout(() => {
         onComplete();
-      }, 660)
+      }, 280)
     );
   };
 
@@ -215,12 +215,12 @@ export function PreloadSplash({ onStartBar, onComplete }: PreloadSplashProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="preload-title"
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/96 p-4 transition-opacity duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/96 p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isFadingOut ? "opacity-0 pointer-events-none" : "ui-backdrop-in opacity-100"
       }`}
     >
       <div
-        className={`w-full max-w-lg rounded-3xl border border-zinc-800 bg-[#10141e] p-5 sm:p-7 shadow-2xl shadow-black/80 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-full max-w-lg rounded-3xl border border-zinc-800 bg-[#10141e] p-5 sm:p-7 shadow-2xl shadow-black/80 transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isFadingOut
             ? "opacity-0 -translate-y-2 scale-[0.98]"
             : "ui-sheet-in opacity-100 translate-y-0 scale-100"

@@ -45,7 +45,7 @@ export function MediaDetailModal({
     window.setTimeout(() => {
       setIsClosing(false);
       onClose();
-    }, 230);
+    }, 150);
   }, [onClose]);
 
   // Permite cerrar el modal con la tecla Escape con desvanecimiento suave

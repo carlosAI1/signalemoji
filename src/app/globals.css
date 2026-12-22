@@ -410,16 +410,16 @@ body {
 
 .bar-anim-pop {
   backface-visibility: hidden;
-  animation: bar-badge-bloom 620ms var(--ease-silk) both;
+  animation: bar-badge-bloom 320ms var(--ease-silk) both;
 }
 
 .bar-anim-dock {
   backface-visibility: hidden;
-  animation: bar-dock-bloom 860ms var(--ease-silk) both;
+  animation: bar-dock-bloom 380ms var(--ease-silk) both;
 }
 
 .bar-anim-beat {
-  animation: bar-beat-pulse 320ms var(--ease-soft-out);
+  animation: bar-beat-pulse 220ms var(--ease-soft-out);
 }
 
 .bar-soundwave-ring {
@@ -428,18 +428,18 @@ body {
   border-radius: inherit;
   border: 1.5px solid var(--circle-neon, rgba(255, 255, 255, 0.75));
   pointer-events: none;
-  animation: bar-halo-ripple 960ms var(--ease-silk) forwards;
+  animation: bar-halo-ripple 620ms var(--ease-silk) forwards;
 }
 
 .bar-anim-capsule {
   transform-origin: left center;
   backface-visibility: hidden;
-  animation: bar-capsule-unfurl 660ms var(--ease-silk) both;
+  animation: bar-capsule-unfurl 340ms var(--ease-silk) both;
 }
 
 .bar-anim-soft-out {
   pointer-events: none;
-  animation: bar-soft-reset-out 210ms ease-out forwards;
+  animation: bar-soft-reset-out 130ms ease-out forwards;
 }
 
 .bar-light-overlay {
@@ -462,17 +462,17 @@ body {
     rgba(255, 255, 255, 0.16) 50%,
     transparent 100%
   );
-  animation: bar-specular-sweep 1450ms var(--ease-fluid) forwards;
+  animation: bar-specular-sweep 950ms var(--ease-fluid) forwards;
 }
 
 .bar-anim-chip {
   backface-visibility: hidden;
-  animation: bar-chip-glide 560ms var(--ease-silk) both;
+  animation: bar-chip-glide 280ms var(--ease-silk) both;
 }
 
 .bar-anim-emoji {
   display: inline-block;
-  animation: bar-emoji-glide 520ms var(--ease-silk) both;
+  animation: bar-emoji-glide 300ms var(--ease-silk) both;
 }
 
 /* Acordeón orgánico para etiquetas: la opacidad se desvanece suavemente antes de terminar el cierre */
@@ -482,9 +482,9 @@ body {
   opacity: 1;
   margin-left: 0.375rem;
   transition:
-    grid-template-columns 540ms var(--ease-fluid),
-    opacity 360ms cubic-bezier(0.4, 0, 0.2, 1),
-    margin-left 540ms var(--ease-fluid);
+    grid-template-columns 280ms var(--ease-fluid),
+    opacity 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 280ms var(--ease-fluid);
 }
 
 .bar-chip-label-wrap.is-collapsed {
@@ -500,7 +500,7 @@ body {
 
 .bar-anim-exit {
   backface-visibility: hidden;
-  animation: bar-broadcast-dissolve 1380ms var(--ease-fluid) forwards;
+  animation: bar-broadcast-dissolve 520ms var(--ease-fluid) forwards;
 }
 
 .bar-anim-progress {
@@ -603,45 +603,45 @@ body {
 }
 
 .ui-backdrop-in {
-  animation: ui-fade-in 320ms var(--ease-soft-out) both;
+  animation: ui-fade-in 180ms var(--ease-soft-out) both;
 }
 
 .ui-backdrop-out {
   pointer-events: none;
-  animation: ui-fade-out 240ms ease-out forwards;
+  animation: ui-fade-out 140ms ease-out forwards;
 }
 
 .ui-sheet-in {
   backface-visibility: hidden;
-  animation: ui-sheet-rise 420ms var(--ease-silk) both;
+  animation: ui-sheet-rise 220ms var(--ease-silk) both;
 }
 
 .ui-sheet-out {
   pointer-events: none;
   backface-visibility: hidden;
-  animation: ui-sheet-sink 240ms ease-out forwards;
+  animation: ui-sheet-sink 140ms ease-out forwards;
 }
 
 .ui-popover-in {
   transform-origin: top center;
   backface-visibility: hidden;
-  animation: ui-popover-bloom 260ms var(--ease-silk) both;
+  animation: ui-popover-bloom 160ms var(--ease-silk) both;
 }
 
 .ui-view-fade {
   backface-visibility: hidden;
-  animation: ui-view-settle 420ms var(--ease-silk) both;
+  animation: ui-view-settle 220ms var(--ease-silk) both;
 }
 
 .ui-accordion-in {
   backface-visibility: hidden;
-  animation: ui-accordion-reveal 360ms var(--ease-silk) both;
+  animation: ui-accordion-reveal 200ms var(--ease-silk) both;
 }
 
 .ui-accordion-out {
   pointer-events: none;
   backface-visibility: hidden;
-  animation: ui-accordion-hide 230ms ease-out forwards;
+  animation: ui-accordion-hide 140ms ease-out forwards;
 }
 
 /* ================= ACCESIBILIDAD: MOVIMIENTO REDUCIDO Y FOCO VISIBLE ================= */

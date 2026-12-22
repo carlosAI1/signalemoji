@@ -176,7 +176,7 @@ export function EmojiCatalogApp() {
     window.setTimeout(() => {
       setFiltersOpen(false);
       setFiltersClosing(false);
-    }, 230);
+    }, 150);
   }, []);
 
   // Cierra el pop-up de filtros al pulsar Escape con desvanecimiento suave
@@ -252,7 +252,7 @@ export function EmojiCatalogApp() {
             delete next[categoryId];
             return next;
           });
-        }, 220);
+        }, 150);
         return prev;
       }
       return { ...prev, [categoryId]: true };

@@ -50,7 +50,7 @@ export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
     window.setTimeout(() => {
       setIsClosing(false);
       onClose();
-    }, 230);
+    }, 150);
   }, [onClose]);
 
   // Cierra el modal al pulsar Escape con desvanecimiento suave

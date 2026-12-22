@@ -448,13 +448,16 @@ export function LiquidGlassRatingBar({
     activeMode === "catalog" && item.phases && item.phases.length > 1
       ? item.phases
       : null;
-  const currentPhase = phases ? phases[activePhaseIndex] ?? phases[0] : null;
 
   // Reset phase index when switching to a different work
-  useEffect(() => {
+  const [prevItemId, setPrevItemId] = useState(item.id);
+  if (prevItemId !== item.id) {
+    setPrevItemId(item.id);
     setActivePhaseIndex(0);
     setAutoAdvancePhase(false);
-  }, [item.id]);
+  }
+
+  const currentPhase = phases ? phases[activePhaseIndex] ?? phases[0] : null;
 
   const displayChips: DisplayWarningChip[] = useMemo(() => {
     if (activeMode === "custom") {
@@ -570,15 +573,20 @@ export function LiquidGlassRatingBar({
   const runSequence = useCallback(
     (withSound: boolean) => {
       clearTimers();
-      setShowCircle(false);
-      setShowCapsule(false);
-      setVisibleWarningsCount(0);
-      setCollapseLabels(false);
-      setExpandedChipKey(null);
-      setIsBarExiting(false);
-      setIsBarGone(false);
 
       const ageNum = ratingStyle.numericValue;
+
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setShowCircle(false);
+          setShowCapsule(false);
+          setVisibleWarningsCount(0);
+          setCollapseLabels(false);
+          setExpandedChipKey(null);
+          setIsBarExiting(false);
+          setIsBarGone(false);
+        }, 0)
+      );
 
       timersRef.current.push(
         window.setTimeout(() => {

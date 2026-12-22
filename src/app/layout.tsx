@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import { Quicksand } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
+
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-quicksand",
+  display: "swap",
+});
 
 /** Metadatos base de la aplicación (el título de pestaña también se actualiza al cambiar idioma) */
 export const metadata: Metadata = {
@@ -25,21 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark">
-      <head>
-        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-        {/* Fuente Quicksand cargada desde Google Fonts para las calificaciones de edad */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="es" className={`dark ${quicksand.variable}`}>
       <body className="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-100">
         {children}
         <SpeedInsights />

@@ -28,8 +28,7 @@ const MEDIA_TYPES: MediaType[] = ["cine", "serie", "novela", "comic", "manga"];
 
 /**
  * Modal interactivo para clasificar y añadir una nueva película, serie, novela, cómic o manga.
- * Permite guardar obras con o sin advertencias de contenido y delega la persistencia
- * al origen activo (Neon Postgres vía API o localStorage en modo local).
+ * Permite guardar obras con o sin advertencias de contenido en localStorage.
  */
 export function AddMediaModal({ isOpen, onClose, onAdd }: AddMediaModalProps) {
   const { t } = useI18n();

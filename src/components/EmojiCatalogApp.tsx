@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from "react";
 import {
@@ -52,32 +53,71 @@ type EmojiFilterMode = "include" | "exclude";
 /** Clave en localStorage donde se guardan las obras añadidas manualmente (modo local) */
 const STORAGE_KEY = "senalemoji_custom_catalog_v1";
 
-interface EmojiCatalogAppProps {
-  /** Catálogo precargado desde Neon Postgres o desde los arrays locales */
-  initialCatalog?: MediaItem[];
-  /** Origen activo de almacenamiento: "neon" (Vercel Storage) o "local" */
-  storageSource?: "neon" | "local";
+const EMPTY_MEDIA_ITEMS: MediaItem[] = [];
+let cachedLocalRaw: string | null = null;
+let cachedLocalItems: MediaItem[] = EMPTY_MEDIA_ITEMS;
+const localCustomListeners = new Set<() => void>();
+
+function subscribeLocalCustomItems(callback: () => void) {
+  localCustomListeners.add(callback);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) callback();
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    localCustomListeners.delete(callback);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getLocalCustomItemsSnapshot(): MediaItem[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === cachedLocalRaw) return cachedLocalItems;
+    cachedLocalRaw = raw;
+    if (!raw) {
+      cachedLocalItems = EMPTY_MEDIA_ITEMS;
+      return cachedLocalItems;
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    cachedLocalItems = Array.isArray(parsed)
+      ? (parsed as MediaItem[])
+      : EMPTY_MEDIA_ITEMS;
+    return cachedLocalItems;
+  } catch {
+    return EMPTY_MEDIA_ITEMS;
+  }
+}
+
+function getServerCustomItemsSnapshot(): MediaItem[] {
+  return EMPTY_MEDIA_ITEMS;
+}
+
+function writeLocalCustomItems(items: MediaItem[]) {
+  try {
+    const raw = JSON.stringify(items);
+    window.localStorage.setItem(STORAGE_KEY, raw);
+    cachedLocalRaw = raw;
+    cachedLocalItems = items;
+  } catch {
+    // Ignore storage errors
+  }
+  localCustomListeners.forEach((listener) => listener());
 }
 
 /**
  * Componente contenedor principal de SeñalEmoji.
- * Gestiona el catálogo (Neon Postgres o respaldo local + obras propias),
+ * Gestiona el catálogo local y las obras propias en localStorage,
  * el pop-up de filtros con Modo Seguro, desplegable de idiomas,
  * vista agrupada con desplegables cerrados por defecto y diseño responsive accesible.
  */
-export function EmojiCatalogApp({
-  initialCatalog = INITIAL_MEDIA_CATALOG,
-  storageSource = "local",
-}: EmojiCatalogAppProps) {
+export function EmojiCatalogApp() {
   const { locale, setLocale, t } = useI18n();
-  const baseCatalog = useMemo(
-    () => initialCatalog.filter((item) => !item.isCustom),
-    [initialCatalog]
-  );
-  const [customItems, setCustomItems] = useState<MediaItem[]>(() =>
-    storageSource === "neon"
-      ? initialCatalog.filter((item) => item.isCustom)
-      : []
+  const baseCatalog = INITIAL_MEDIA_CATALOG;
+  const customItems = useSyncExternalStore(
+    subscribeLocalCustomItems,
+    getLocalCustomItemsSnapshot,
+    getServerCustomItemsSnapshot
   );
   const [viewMode, setViewMode] = useState<ViewMode>("grouped");
   const [mediaFilter, setMediaFilter] = useState<MediaType | "todos">("todos");
@@ -137,22 +177,6 @@ export function EmojiCatalogApp({
   const activeLocaleObj =
     LOCALES.find((l) => l.id === locale) ?? LOCALES[0];
 
-  // En modo local (sin DATABASE_URL), recupera las obras personalizadas de localStorage
-  useEffect(() => {
-    if (storageSource === "neon") return;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as MediaItem[];
-        if (Array.isArray(parsed)) {
-          setCustomItems(parsed);
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, [storageSource]);
-
   const catalog = useMemo(
     () =>
       [...customItems, ...baseCatalog].map((item) =>
@@ -173,45 +197,12 @@ export function EmojiCatalogApp({
 
   const handleAddItem = (newItem: MediaItem) => {
     const updated = [newItem, ...customItems];
-    setCustomItems(updated);
-
-    if (storageSource === "neon") {
-      // Persistencia optimista en Neon Postgres mediante API Route
-      void fetch("/api/catalog", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newItem),
-      }).catch((err) => {
-        console.error("Error guardando obra en Neon:", err);
-      });
-      return;
-    }
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage errors
-    }
+    writeLocalCustomItems(updated);
   };
 
   const handleDeleteCustom = (id: string) => {
     const updated = customItems.filter((item) => item.id !== id);
-    setCustomItems(updated);
-
-    if (storageSource === "neon") {
-      void fetch(`/api/catalog/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }).catch((err) => {
-        console.error("Error eliminando obra en Neon:", err);
-      });
-      return;
-    }
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage errors
-    }
+    writeLocalCustomItems(updated);
   };
 
   const handleSelectItem = useCallback((item: MediaItem) => {

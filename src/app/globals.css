@@ -117,6 +117,7 @@ body {
 
 .font-quicksand {
   font-family:
+    var(--font-quicksand),
     "Quicksand",
     ui-rounded,
     "SF Pro Rounded",

@@ -1,19 +1,15 @@
 import { EmojiCatalogApp } from "@/components/EmojiCatalogApp";
 import { LocaleProvider } from "@/lib/i18n";
-import { getCatalogFromStorage } from "@/lib/catalogRepository";
 
 /**
  * Página principal (Server Component).
- * Carga el catálogo desde Neon Postgres si DATABASE_URL está disponible y poblada,
- * o hace fallback automático a los arrays TypeScript locales.
+ * Carga la aplicación con el catálogo local y persistencia de obras propias en localStorage.
  */
-export default async function HomePage() {
-  const { items, source } = await getCatalogFromStorage();
-
+export default function HomePage() {
   return (
     <LocaleProvider>
       <main className="min-h-screen">
-        <EmojiCatalogApp initialCatalog={items} storageSource={source} />
+        <EmojiCatalogApp />
       </main>
     </LocaleProvider>
   );

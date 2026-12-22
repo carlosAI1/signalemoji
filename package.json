@@ -3,20 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "db:push": "dotenv -e .env.local -- drizzle-kit push",
-    "db:generate": "dotenv -e .env.local -- drizzle-kit generate",
-    "db:seed": "dotenv -e .env.local -- tsx scripts/seed.ts",
-    "db:studio": "dotenv -e .env.local -- drizzle-kit studio"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "drizzle-orm": "^0.45.4",
     "lucide-react": "^0.511.0",
     "next": "^16.5.3",
     "react": "^19.1.0",
@@ -27,10 +21,9 @@
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
-    "dotenv-cli": "^11.1.0",
-    "drizzle-kit": "^0.18.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.1.8",
-    "tsx": "^4.23.16",
     "typescript": "^5.8.3"
   }
 }

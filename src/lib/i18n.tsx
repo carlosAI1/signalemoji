@@ -2,10 +2,11 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import {
   EmojiClusterId,
@@ -1146,35 +1147,61 @@ const I18nContext = createContext<I18nContextValue>({
 
 const VALID_LOCALES = new Set<Locale>(["es", "en", "fr", "de", "it"]);
 
+const localeListeners = new Set<() => void>();
+
+function subscribeLocale(callback: () => void) {
+  localeListeners.add(callback);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) callback();
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    localeListeners.delete(callback);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getLocaleSnapshot(): Locale {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
+    if (saved && VALID_LOCALES.has(saved)) {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return "es";
+}
+
+function getServerLocaleSnapshot(): Locale {
+  return "es";
+}
+
 /**
  * Proveedor global de internacionalización (ES / EN / FR / DE / IT).
  * Recupera la preferencia desde localStorage y sincroniza <html lang> y document.title.
  */
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("es");
+  const locale = useSyncExternalStore(
+    subscribeLocale,
+    getLocaleSnapshot,
+    getServerLocaleSnapshot
+  );
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (saved && VALID_LOCALES.has(saved)) {
-        setLocaleState(saved);
-      }
-      document.documentElement.classList.remove("light");
-    } catch {
-      // ignore
-    }
-  }, []);
+    document.documentElement.classList.remove("light");
+    document.documentElement.lang = locale;
+    document.title = `${DICTIONARIES[locale].appTitle} — ${DICTIONARIES[locale].headerBadgeSuffix}`;
+  }, [locale]);
 
-  const setLocale = (next: Locale) => {
-    setLocaleState(next);
+  const setLocale = useCallback((next: Locale) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
-      document.documentElement.lang = next;
-      document.title = `${DICTIONARIES[next].appTitle} — ${DICTIONARIES[next].headerBadgeSuffix}`;
     } catch {
       // ignore
     }
-  };
+    localeListeners.forEach((listener) => listener());
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -1182,7 +1209,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       setLocale,
       t: DICTIONARIES[locale],
     }),
-    [locale]
+    [locale, setLocale]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

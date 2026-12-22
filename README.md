@@ -71,7 +71,8 @@ public/
 ├── neox-atresmedia.svg
 ├── nova-atresmedia.svg
 ├── mega-atresmedia.svg
-└── atreseries-atresmedia.svg
+├── atreseries-atresmedia.svg
+└── sounds/                      # 21 muestras MP3 reales (caja musical, arpa, kalimba, celesta, vibráfono, chelo, timbal, coro y cristal)
 src/
 ├── app/
 │   ├── icon.svg                 # Icono de pestaña del navegador
@@ -91,7 +92,7 @@ src/
 │   └── mediaTranslations.ts     # Traducciones EN, FR, DE e IT de obras y categorías
 ├── lib/
 │   ├── i18n.tsx                 # Contexto multi-idioma (ES / EN / FR / DE / IT)
-│   └── soundEngine.ts           # Motor de síntesis Web Audio API vinculado a cada edad
+│   └── soundEngine.ts           # Sampler melódico Web Audio API con muestras reales precargadas por edad
 └── types/
     └── content.ts               # Tipos TypeScript (MediaType, MediaItem, etc.)
 ```

@@ -94,14 +94,6 @@ const LINKED_RATING_CIRCLES: RatingCircleStyle[] = [
     neonTint: "rgba(239, 68, 68, 0.92)",
     neonDeep: "rgba(153, 27, 27, 0.96)",
   },
-  {
-    id: "21",
-    numberText: "21",
-    numericValue: 21,
-    neonBorder: "rgba(216, 180, 254, 0.98)",
-    neonTint: "rgba(168, 85, 247, 0.92)",
-    neonDeep: "rgba(107, 33, 168, 0.96)",
-  },
 ];
 
 const SEVERITY_ORDER: Severity[] = ["leve", "moderado", "intenso", "extremo"];
@@ -654,8 +646,21 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
   const togglePresetCategory = (categoryId: EmojiGroupId) => {
     if (!customAgeRule.allowedCategories.includes(categoryId)) return;
     setCustomChips((prev) => {
-      if (prev.some((c) => c.key === categoryId)) {
-        return prev.filter((c) => c.key !== categoryId);
+      const activeChip = prev.find((c) => c.key === categoryId);
+      if (activeChip) {
+        const currIdx = allowedSeverities.indexOf(activeChip.severity);
+        const nextIdx =
+          currIdx === -1 ? 0 : (currIdx + 1) % allowedSeverities.length;
+        const nextSev = allowedSeverities[nextIdx];
+        return prev.map((chip) =>
+          chip.key === categoryId
+            ? {
+                ...chip,
+                severity: nextSev,
+                tooltip: `${chip.emoji} ${chip.meaning} (${SEVERITY_META[nextSev].label})`,
+              }
+            : chip
+        );
       }
       const cat = EMOJI_CATEGORY_MAP[categoryId];
       const defaultSev = clampSeverityToAge("moderado", customAgeBracket);
@@ -1649,8 +1654,15 @@ export const LiquidGlassRatingBar = memo(function LiquidGlassRatingBar({
                             disabled={!allowed}
                             title={
                               allowed
-                                ? t.emojiShortLabels[cat.id]
+                                ? activeChip
+                                  ? `${t.emojiShortLabels[cat.id]} · ${t.severities[activeChip.severity].label}`
+                                  : t.emojiShortLabels[cat.id]
                                 : `+${minAge}`
+                            }
+                            aria-label={
+                              activeChip
+                                ? `${t.emojiShortLabels[cat.id]}, ${t.severities[activeChip.severity].label}`
+                                : t.emojiShortLabels[cat.id]
                             }
                             onClick={() => togglePresetCategory(cat.id)}
                             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200 ${

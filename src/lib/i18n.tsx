@@ -134,7 +134,7 @@ export interface Dictionary {
   severities: Record<Severity, { label: string; description: string }>;
   clusters: Record<EmojiClusterId, { label: string; description: string }>;
   emojiShortLabels: Record<EmojiGroupId, string>;
-  ageSounds: Record<"eri" | 0 | 7 | 12 | 16 | 18 | 21, { name: string; description: string; colorName: string }>;
+  ageSounds: Record<"eri" | 0 | 7 | 12 | 16 | 18, { name: string; description: string; colorName: string }>;
   toneShiftTooltip: string;
 }
 
@@ -337,7 +337,6 @@ const ES: Dictionary = {
     12: { name: "Campana cristal", description: "Timbre limpio de vidrio con armónicos nítidos", colorName: "Amarillo (+12)" },
     16: { name: "Tensión moderna", description: "Pulso firme con armónico menor de advertencia", colorName: "Naranja (+16)" },
     18: { name: "Sub-grave cine", description: "Impacto grave cinematográfico y campana oscura", colorName: "Rojo (+18)" },
-    21: { name: "Eco profundo", description: "Doble sub-grave resonante y brillo metálico intenso", colorName: "Violeta (+21)" },
   },
   toneShiftTooltip: "Esta obra cambia de tono entre etapas",
 };
@@ -532,7 +531,6 @@ const EN: Dictionary = {
     12: { name: "Crystal Bell", description: "Clean glass bell tone with crisp harmonics", colorName: "Yellow (+12)" },
     16: { name: "Modern Tension", description: "Firm pulse with minor warning harmonic", colorName: "Orange (+16)" },
     18: { name: "Cinema Sub-Bass", description: "Deep cinematic impact with dark bell", colorName: "Red (+18)" },
-    21: { name: "Deep Echo", description: "Dual resonant sub-drop with metallic sheen", colorName: "Violet (+21)" },
   },
   toneShiftTooltip: "This work shifts in tone across seasons",
 };
@@ -728,7 +726,6 @@ const FR: Dictionary = {
     12: { name: "Cloche cristal", description: "Timbre pur de verre aux harmoniques nettes", colorName: "Jaune (+12)" },
     16: { name: "Tension moderne", description: "Impulsion ferme aux harmoniques mineures", colorName: "Orange (+16)" },
     18: { name: "Sous-grave cinéma", description: "Impact grave cinématographique et cloche sombre", colorName: "Rouge (+18)" },
-    21: { name: "Écho profond", description: "Double sous-grave résonant et éclat métallique", colorName: "Violet (+21)" },
   },
   toneShiftTooltip: "Cette œuvre change de ton au fil des saisons",
 };
@@ -924,7 +921,6 @@ const DE: Dictionary = {
     12: { name: "Kristallglocke", description: "Klarer Glasglockenklang mit reinen Obertönen", colorName: "Gelb (+12)" },
     16: { name: "Moderne Spannung", description: "Fester Impuls in Moll-Harmonien", colorName: "Orange (+16)" },
     18: { name: "Kino-Subbass", description: "Tiefer Kino-Impuls mit dunkler Glocke", colorName: "Rot (+18)" },
-    21: { name: "Tiefes Echo", description: "Resonanter Doppel-Subbass mit Metallglanz", colorName: "Violett (+21)" },
   },
   toneShiftTooltip: "Dieses Werk wechselt zwischen den Staffeln seinen Ton",
 };
@@ -1120,7 +1116,6 @@ const IT: Dictionary = {
     12: { name: "Campana di cristallo", description: "Timbro di vetro puro con armoniche chiare", colorName: "Giallo (+12)" },
     16: { name: "Tensione moderna", description: "Impulso deciso con armoniche minori", colorName: "Arancione (+16)" },
     18: { name: "Sub-basso cinema", description: "Impatto grave cinematografico e campana scura", colorName: "Rosso (+18)" },
-    21: { name: "Eco profondo", description: "Doppio sub-basso risonante con bagliore metallico", colorName: "Viola (+21)" },
   },
   toneShiftTooltip: "Quest'opera cambia tono tra una stagione e l'altra",
 };

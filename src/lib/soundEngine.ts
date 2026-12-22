@@ -2,8 +2,8 @@
 
 import { Severity } from "@/types/content";
 
-/** Franjas de calificación soportadas (de ERI a +21) */
-export type AgeBracket = "eri" | 0 | 7 | 12 | 16 | 18 | 21;
+/** Franjas de calificación soportadas (de ERI a +18) */
+export type AgeBracket = "eri" | 0 | 7 | 12 | 16 | 18;
 
 /** Metadatos visibles del timbre musical real asociado a cada franja de edad */
 export interface AgeSoundMeta {
@@ -59,12 +59,6 @@ export const AGE_SOUND_META: Record<AgeBracket, AgeSoundMeta> = {
     emoji: "🎬",
     description: "Timbal sinfónico, violonchelo y campana tubular en La menor",
   },
-  21: {
-    bracket: 21,
-    name: "Eco profundo",
-    emoji: "🌑",
-    description: "Contrabajo, coro oscuro y campana grave en cadencia abisal",
-  },
 };
 
 export function normalizeAgeBracket(ageInput: number | string): AgeBracket {
@@ -75,7 +69,6 @@ export function normalizeAgeBracket(ageInput: number | string): AgeBracket {
     const num = digits ? parseInt(digits, 10) : 0;
     return normalizeAgeBracket(num);
   }
-  if (ageInput >= 21) return 21;
   if (ageInput >= 18) return 18;
   if (ageInput >= 16) return 16;
   if (ageInput >= 12) return 12;
@@ -99,10 +92,6 @@ type SampleId =
   | "age18_cello_a2"
   | "age18_cello_e3"
   | "age18_bell_a4"
-  | "age21_choir_d3"
-  | "age21_choir_a3"
-  | "age21_bass_d2"
-  | "age21_bell_d4"
   | "ui_expand"
   | "ui_collapse";
 
@@ -128,10 +117,6 @@ const SAMPLE_CATALOG: Record<SampleId, SampleSpec> = {
   age18_cello_a2: { id: "age18_cello_a2", url: "/sounds/age18-cello-a2.mp3", rootMidi: 45 },
   age18_cello_e3: { id: "age18_cello_e3", url: "/sounds/age18-cello-e3.mp3", rootMidi: 52 },
   age18_bell_a4: { id: "age18_bell_a4", url: "/sounds/age18-bell-a4.mp3", rootMidi: 69 },
-  age21_choir_d3: { id: "age21_choir_d3", url: "/sounds/age21-choir-d3.mp3", rootMidi: 50 },
-  age21_choir_a3: { id: "age21_choir_a3", url: "/sounds/age21-choir-a3.mp3", rootMidi: 57 },
-  age21_bass_d2: { id: "age21_bass_d2", url: "/sounds/age21-bass-d2.mp3", rootMidi: 38 },
-  age21_bell_d4: { id: "age21_bell_d4", url: "/sounds/age21-bell-d4.mp3", rootMidi: 62 },
   ui_expand: { id: "ui_expand", url: "/sounds/ui-expand.mp3", rootMidi: 60 },
   ui_collapse: { id: "ui_collapse", url: "/sounds/ui-collapse.mp3", rootMidi: 60 },
 };
@@ -146,7 +131,6 @@ const PRIMARY_POOLS: Record<AgeBracket, SampleId[]> = {
   12: ["age12_c5", "age12_g5"],
   16: ["age16_vibra_e4", "age16_vibra_b4"],
   18: ["age18_cello_a2", "age18_cello_e3", "age18_bell_a4"],
-  21: ["age21_choir_d3", "age21_choir_a3", "age21_bell_d4"],
 };
 
 const MELODIC_LINES: Record<AgeBracket, number[]> = {
@@ -156,7 +140,6 @@ const MELODIC_LINES: Record<AgeBracket, number[]> = {
   12: [74, 78, 81, 83, 85, 86, 90, 93],
   16: [64, 66, 67, 71, 74, 76, 78, 79],
   18: [57, 60, 64, 65, 69, 71, 72, 76],
-  21: [50, 53, 57, 58, 62, 65, 67, 69],
 };
 
 const CADENCE_CHORDS: Record<AgeBracket, number[]> = {
@@ -166,7 +149,6 @@ const CADENCE_CHORDS: Record<AgeBracket, number[]> = {
   12: [74, 78, 81, 85],
   16: [64, 67, 71, 78],
   18: [45, 52, 57, 60],
-  21: [38, 50, 53, 57],
 };
 
 function midiToFreq(midi: number): number {
@@ -290,7 +272,7 @@ class MelodicSoundEngine {
   }
 
   /**
-   * Precarga todos los archivos MP3 en RAM notificando el progreso en tiempo real (0..21).
+   * Precarga todos los archivos MP3 en RAM notificando el progreso en tiempo real.
    */
   preloadWithProgress(
     onProgress?: (loaded: number, total: number) => void
@@ -467,7 +449,7 @@ class MelodicSoundEngine {
 
   /**
    * Prepara el motor antes de cerrar la pantalla de precarga:
-   * desbloquea el AudioContext y espera a que los 21 AudioBuffers estén decodificados en RAM,
+   * desbloquea el AudioContext y espera a que todos los AudioBuffers estén decodificados en RAM,
    * garantizando que las barras animen a máxima velocidad sin decodificar durante la animación.
    */
   async prepareForEntry(): Promise<AudioDiagnosticStatus> {
@@ -764,32 +746,6 @@ class MelodicSoundEngine {
           pan: 0.16,
         });
         break;
-      case 21:
-        this.triggerSample({
-          sampleId: "age21_bass_d2",
-          targetMidi: 38,
-          delaySec: 0,
-          duration: 1.85,
-          gain: 0.66,
-          pan: 0,
-        });
-        this.triggerSample({
-          sampleId: "age21_choir_d3",
-          targetMidi: 50,
-          delaySec: 0.035,
-          duration: 1.8,
-          gain: 0.46,
-          pan: -0.18,
-        });
-        this.triggerSample({
-          sampleId: "age21_bell_d4",
-          targetMidi: 62,
-          delaySec: 0.095,
-          duration: 1.75,
-          gain: 0.36,
-          pan: 0.18,
-        });
-        break;
     }
   }
 
@@ -850,15 +806,6 @@ class MelodicSoundEngine {
           delaySec: 0.01,
           duration: 1.0,
           gain: severity === "extremo" ? 0.32 : 0.2,
-          pan: 0,
-        });
-      } else if (bracket === 21) {
-        this.triggerSample({
-          sampleId: "age21_bass_d2",
-          targetMidi: 38,
-          delaySec: 0.01,
-          duration: 1.15,
-          gain: severity === "extremo" ? 0.34 : 0.22,
           pan: 0,
         });
       } else if (bracket === 16) {
